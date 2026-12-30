@@ -44,22 +44,67 @@ export async function iniciarMapa() {
 
   osm.addTo(mapa);
 
-  L.control.layers(
-    {
-      "Mapa (OpenStreetMap)": osm,
-      "Ortofoto (PNOA/IGN)": ortofotoIGN,
-    },
-    {
-      "Catastro (IDENA/SITNA)": catastroIdena,
-    }
-  ).addTo(mapa);
+  const controlCapas = L.control
+    .layers(
+      {
+        "Mapa (OpenStreetMap)": osm,
+        "Ortofoto (PNOA/IGN)": ortofotoIGN,
+      },
+      {
+        "Catastro (IDENA/SITNA)": catastroIdena,
+      }
+    )
+    .addTo(mapa);
 
   for (const categoria of CATEGORIAS_VISIBLES) {
     capasPorCategoria[categoria] = L.layerGroup().addTo(mapa);
     categoriaVisible[categoria] = true;
   }
 
-  await cargarDatos();
+  await Promise.all([cargarDatos(), cargarCapasReferencia(controlCapas)]);
+}
+
+// Capas de referencia tomadas del proyecto QGIS (exportadas a GeoJSON):
+// limite municipal, habitats prioritarios y habitats de interes. Se
+// cargan como ficheros estaticos (web/data/*.geojson) y se anaden al
+// mismo selector de capas que el catastro, apagadas por defecto para
+// no saturar el mapa a quien no las necesite.
+async function cargarCapasReferencia(controlCapas) {
+  const definiciones = [
+    {
+      nombre: "Límite municipal",
+      archivo: "data/limite_municipal.geojson",
+      estilo: { color: "#B71C1C", weight: 3, fill: false },
+    },
+    {
+      nombre: "Hábitats prioritarios",
+      archivo: "data/habitats_prioritarios.geojson",
+      estilo: { color: "#1B5E20", weight: 1, fillColor: "#2E7D32", fillOpacity: 0.35 },
+    },
+    {
+      nombre: "Hábitats de interés",
+      archivo: "data/habitats_interes.geojson",
+      estilo: { color: "#01579B", weight: 1, fillColor: "#0288D1", fillOpacity: 0.25 },
+    },
+  ];
+
+  for (const { nombre, archivo, estilo } of definiciones) {
+    try {
+      const respuesta = await fetch(archivo);
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+      const geojson = await respuesta.json();
+      const capa = L.geoJSON(geojson, {
+        style: estilo,
+        onEachFeature: (feature, capaIndividual) => {
+          const etiqueta = feature.properties?.HABITATUE1 || feature.properties?.NAMEUNIT;
+          if (etiqueta) capaIndividual.bindPopup(escaparHtml(etiqueta));
+        },
+      });
+      controlCapas.addOverlay(capa, nombre);
+    } catch (error) {
+      console.error(`No se ha podido cargar la capa "${nombre}" (${archivo}):`, error);
+    }
+  }
 }
 
 async function cargarDatos() {
