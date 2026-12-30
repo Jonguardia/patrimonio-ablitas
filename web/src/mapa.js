@@ -221,17 +221,20 @@ export function categoriasDisponibles() {
   return CATEGORIAS_VISIBLES;
 }
 
-// Un mismo yacimiento puede abarcar varias epocas a la vez (p.ej. "Bronce,
-// Eneolitico" si el lugar estuvo ocupado en ambos periodos), igual que en
-// QGIS un yacimiento puede aparecer a la vez en la capa "Bronce" y en la
-// capa "Eneoliticos". Por eso "clasificacion_cultural" es un texto libre
-// que puede traer varios periodos separados por coma, punto y coma, barra
-// o la palabra "y". Esta funcion separa ese texto en los periodos
-// individuales que contiene.
+// Un mismo yacimiento puede abarcar varias epocas a la vez (p.ej.
+// "Bronce-Hierro" si el lugar estuvo ocupado en ambos periodos), igual
+// que en QGIS un yacimiento puede aparecer a la vez en la capa "Bronce"
+// y en la capa "Hierro". En esta base de datos el separador real que se
+// usa en "clasificacion_cultural" es el guion (ej. "Hierro-Romano-Edad
+// Media"), aunque tambien se admiten coma, punto y coma, barra o la
+// palabra "y" por si en el futuro se escribe de otra forma. OJO: un
+// periodo individual puede llevar su propio espacio ("Edad Media",
+// "Paleolítico Medio") pero ninguno lleva guion en su nombre, asi que
+// separar por guion no los rompe.
 function separarTipologias(texto) {
   if (!texto) return [];
   return texto
-    .split(/[,;/]| y /i)
+    .split(/-|[,;/]| y /i)
     .map((parte) => parte.trim())
     .filter((parte) => parte !== "");
 }
