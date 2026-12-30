@@ -7,7 +7,9 @@
 -- Ejecutar este archivo en el SQL Editor de Supabase.
 -- =====================================================================
 
-create or replace view v_mapa_patrimonio as
+drop view if exists v_mapa_patrimonio;
+
+create view v_mapa_patrimonio as
   select id, 'arqueologico' as categoria, nombre, clasificacion_cultural as clasificacion,
          grado_conservacion, null::text as grado_proteccion, descripcion,
          ST_AsGeoJSON(geom)::json as geom
