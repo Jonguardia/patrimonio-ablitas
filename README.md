@@ -1,0 +1,54 @@
+# Patrimonio Ablitas — herramienta interna de consulta
+
+Herramienta de coste cero (0 €) para que el Ayuntamiento de Ablitas
+consulte y gestione su inventario de patrimonio cultural: SIG (QGIS) +
+Excel como fuente de verdad de trabajo, publicados en una base de datos
+espacial con login para consulta/edición desde el navegador.
+
+Ver `docs/arquitectura.md` para la justificación de cada pieza del stack
+y por qué se descartaron otras opciones.
+
+## Puesta en marcha (orden recomendado)
+
+1. **Crear el proyecto en Supabase** (https://supabase.com, plan Free,
+   sin tarjeta) y activar la extensión PostGIS: *Database > Extensions >
+   postgis*.
+2. **Aplicar el esquema**: pega el contenido de
+   `supabase/migrations/0001_esquema_inicial.sql` en el editor SQL de
+   Supabase y ejecútalo.
+3. **Desactivar el alta pública de usuarios**: *Authentication >
+   Providers > Email > "Allow new users to sign up"* → OFF. Da de alta
+   a cada empleado a mano desde *Authentication > Users > Add user*.
+4. **Migrar los datos existentes** del `.gpkg` con
+   `data/scripts/migrar_gpkg_a_supabase.sh` (lee los comentarios del
+   propio script antes de ejecutarlo: hay que cerrar QGIS y tener ya
+   corregidas las incidencias de datos pendientes).
+5. **Cargar desde Excel** las categorías que aún no existen como capa
+   (patrimonio civil, y cuando estén listas: industrial, natural,
+   hitos turísticos, equipamientos) con
+   `data/scripts/excel_a_supabase.py`.
+6. **Configurar el keep-alive**: añade los secrets `SUPABASE_URL` y
+   `SUPABASE_ANON_KEY` en GitHub (Settings > Secrets and variables >
+   Actions) para que `.github/workflows/keepalive.yml` evite que el
+   proyecto gratuito se pause por inactividad.
+7. **Desplegar `web/`** en Cloudflare Pages (o Vercel/Netlify): conectar
+   el repo, carpeta de salida `web/`, sin más configuración.
+
+## Estado
+
+- [x] Esquema de base de datos (`supabase/migrations/0001_esquema_inicial.sql`)
+- [x] Script de migración del `.gpkg` (`data/scripts/migrar_gpkg_a_supabase.sh`)
+- [x] Script de carga desde Excel (`data/scripts/excel_a_supabase.py`)
+- [x] Keep-alive de Supabase (`.github/workflows/keepalive.yml`)
+- [ ] Visor de mapa (Leaflet + capas SITNA/IGN) — `web/src/mapa.js`
+- [ ] Login (Supabase Auth) — `web/src/auth.js`
+- [ ] Filtros y buscador — `web/src/filtros.js`
+- [ ] Formulario de alta/edición — `web/src/formulario.js`
+- [ ] Import/export Excel — `web/src/excel.js`
+- [ ] Fichas PDF — `web/src/pdfFicha.js`
+- [ ] Mini-manual para empleados — `docs/manual_empleados.md`
+
+Pendiente de confirmar con Marta antes de avanzar en fichas PDF
+autogeneradas: si el alcance de la Fase I realmente las necesita vivas
+desde la web, o basta con fichas estáticas generadas aparte (ver
+conversación del 29/12).
