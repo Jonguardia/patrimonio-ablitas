@@ -40,7 +40,7 @@ y por qué se descartaron otras opciones.
 - [x] Proyecto Supabase creado, PostGIS activado, Data API + RLS por defecto activadas
 - [x] Script de migración del `.gpkg` (`data/scripts/migrar.py`, recomendado en Windows; `migrar_gpkg_a_supabase.sh` para Mac/Linux)
 - [x] Yacimientos arqueológicos migrados (100 filas) y patrimonio religioso migrado (2 filas) — ver `data/sql/02_insertar_desde_stage.sql`
-- [ ] Patrimonio civil (4 bienes del Excel, uno sin coordenadas) — pendiente de cargar con `data/scripts/excel_a_supabase.py`
+- [x] Patrimonio civil migrado (4 filas: Castillo, Estandarte Gamazada sin coordenadas, Torre de Pedriz, Casa-Palacio del Conde)
 - [ ] Patrimonio industrial, natural curado e hitos turísticos — pendiente de decidir alcance con Marta
 - [x] Script de carga desde Excel (`data/scripts/excel_a_supabase.py`)
 - [x] Keep-alive de Supabase (`.github/workflows/keepalive.yml`)

@@ -38,8 +38,21 @@ RENOMBRAR = {
 TRANSFORMER_25830_A_4326 = Transformer.from_crs("EPSG:25830", "EPSG:4326", always_xy=True)
 
 
+def _valor_limpio(v):
+    """Convierte NaN/NaT de pandas en None de verdad (pd.DataFrame.where
+    con other=None NO hace esto de forma fiable: deja el NaN tal cual)."""
+    try:
+        if pd.isna(v):
+            return None
+    except (TypeError, ValueError):
+        pass
+    return v
+
+
 def cargar(excel_path: str, hoja: str, tabla: str) -> None:
     df = pd.read_excel(excel_path, sheet_name=hoja)
+    # quita filas completamente vacias (restos de plantilla al final de la hoja)
+    df = df.dropna(how="all")
     df = df.rename(columns=RENOMBRAR)
     df.columns = [c.strip() for c in df.columns]
 
@@ -53,6 +66,17 @@ def cargar(excel_path: str, hoja: str, tabla: str) -> None:
 
         df["geom"] = df.apply(a_geom_wkt, axis=1)
         df = df.drop(columns=["X", "Y"])
+
+    # en algunas hojas "grado_conservacion" viene como numero de formato
+    # porcentaje de Excel (0.5, 1.0...) en vez de texto ("50%", "100%"),
+    # segun como se guardo la celda. Lo normalizamos a texto siempre.
+    if "grado_conservacion" in df.columns:
+        def _a_porcentaje_texto(v):
+            if isinstance(v, (int, float)) and not pd.isna(v):
+                return f"{round(v * 100)}%"
+            return v
+
+        df["grado_conservacion"] = df["grado_conservacion"].apply(_a_porcentaje_texto)
 
     # nos quedamos solo con las columnas que de verdad existen como
     # columnas de la tabla (evita errores si el Excel trae columnas de
@@ -70,10 +94,15 @@ def cargar(excel_path: str, hoja: str, tabla: str) -> None:
             f"Ninguna columna del Excel coincide con las de la tabla '{tabla}'. "
             f"Columnas Excel: {list(df.columns)} / columnas tabla: {sorted(columnas_tabla)}"
         )
-    df = df[columnas_validas].where(pd.notnull(df), None)
+    df = df[columnas_validas]
+    if "nombre" in df.columns:
+        df = df[df["nombre"].apply(lambda v: not pd.isna(v))]
 
     cols_sql = ", ".join(f'"{c}"' for c in columnas_validas)
-    valores = [tuple(row) for row in df.itertuples(index=False, name=None)]
+    valores = [
+        tuple(_valor_limpio(v) for v in row)
+        for row in df.itertuples(index=False, name=None)
+    ]
     # geom llega como texto WKT con SRID: hay que envolverlo en ST_GeomFromEWKT
     if "geom" in columnas_validas:
         idx_geom = columnas_validas.index("geom")
