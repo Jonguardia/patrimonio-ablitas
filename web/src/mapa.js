@@ -17,7 +17,27 @@ let capasPorCategoria = {}; // categoria -> L.layerGroup (anadido al mapa)
 let entradas = [];          // [{ registro, capa, nombreNormalizado }]
 let categoriaVisible = {};  // categoria -> bool
 let textoBusqueda = "";
-let tipologiaSeleccionada = ""; // filtro adicional, solo aplica a "arqueologico"
+
+// Grupos de periodo arqueologico, calcados de las capas del proyecto
+// QGIS ("Yacimientos Edad Media y posterior", "Yacimientos Hierro",
+// etc). Cada grupo coincide si el texto de "clasificacion_cultural"
+// contiene alguno de sus terminos (igual que el filtro LIKE '%...%' de
+// QGIS), asi que un yacimiento con varios periodos a la vez (ej.
+// "Bronce-Hierro") aparece en los dos grupos correspondientes.
+export const GRUPOS_TIPOLOGIA = [
+  { id: "edad_media", etiqueta: "Edad Media", terminos: ["Edad Media", "Moderno", "Contemporáneo", "Tardoantiguo"] },
+  { id: "hierro", etiqueta: "Hierro", terminos: ["Hierro"] },
+  { id: "bronce", etiqueta: "Bronce", terminos: ["Bronce"] },
+  { id: "eneolitico", etiqueta: "Eneolítico", terminos: ["Eneolítico"] },
+  { id: "neolitico", etiqueta: "Neolítico", terminos: ["Neolítico"] },
+  { id: "paleolitico", etiqueta: "Paleolítico", terminos: ["Paleolítico"] },
+  { id: "romano", etiqueta: "Romano", terminos: ["Romano"] },
+];
+
+// Por defecto todos activos (como en QGIS, donde todas las capas
+// empiezan marcadas).
+const gruposTipologiaActivos = {};
+for (const grupo of GRUPOS_TIPOLOGIA) gruposTipologiaActivos[grupo.id] = true;
 
 export async function iniciarMapa() {
   mapa = L.map("mapa").setView([42.0, -1.65], 13); // centro aproximado de Ablitas
@@ -191,9 +211,11 @@ function aplicarFiltros() {
     const categoriaOk = categoriaVisible[registro.categoria];
     const textoOk = textoBusqueda === "" || nombreNormalizado.includes(textoBusqueda);
     const tipologiaOk =
-      tipologiaSeleccionada === "" ||
       registro.categoria !== "arqueologico" ||
-      separarTipologias(registro.clasificacion).includes(tipologiaSeleccionada);
+      todosLosGruposActivos() ||
+      GRUPOS_TIPOLOGIA.some(
+        (grupo) => gruposTipologiaActivos[grupo.id] && tipologiaCoincide(registro.clasificacion, grupo.terminos)
+      );
     if (categoriaOk && textoOk && tipologiaOk) {
       capa.addTo(capasPorCategoria[registro.categoria]);
       visibles++;
@@ -221,40 +243,18 @@ export function categoriasDisponibles() {
   return CATEGORIAS_VISIBLES;
 }
 
-// Un mismo yacimiento puede abarcar varias epocas a la vez (p.ej.
-// "Bronce-Hierro" si el lugar estuvo ocupado en ambos periodos), igual
-// que en QGIS un yacimiento puede aparecer a la vez en la capa "Bronce"
-// y en la capa "Hierro". En esta base de datos el separador real que se
-// usa en "clasificacion_cultural" es el guion (ej. "Hierro-Romano-Edad
-// Media"), aunque tambien se admiten coma, punto y coma, barra o la
-// palabra "y" por si en el futuro se escribe de otra forma. OJO: un
-// periodo individual puede llevar su propio espacio ("Edad Media",
-// "Paleolítico Medio") pero ninguno lleva guion en su nombre, asi que
-// separar por guion no los rompe.
-function separarTipologias(texto) {
-  if (!texto) return [];
-  return texto
-    .split(/-|[,;/]| y /i)
-    .map((parte) => parte.trim())
-    .filter((parte) => parte !== "");
+function tipologiaCoincide(texto, terminos) {
+  if (!texto) return false;
+  return terminos.some((termino) => texto.includes(termino));
 }
 
-// Valores distintos de "clasificacion" (clasificacion_cultural en la
-// tabla) presentes entre los yacimientos arqueologicos cargados, para
-// construir el desplegable de "tipo de yacimiento". Se calculan de los
-// datos reales en vez de un listado fijo, asi siempre reflejan lo que
-// hay de verdad en la base de datos, y cada yacimiento con varios
-// periodos aporta una opcion por cada uno de ellos (igual que en QGIS).
-export function obtenerTipologiasArqueologico() {
-  const valores = new Set();
-  for (const { registro } of entradas) {
-    if (registro.categoria === "arqueologico") {
-      for (const tipologia of separarTipologias(registro.clasificacion)) {
-        valores.add(tipologia);
-      }
-    }
-  }
-  return [...valores].sort((a, b) => a.localeCompare(b, "es"));
+function todosLosGruposActivos() {
+  return GRUPOS_TIPOLOGIA.every((grupo) => gruposTipologiaActivos[grupo.id]);
+}
+
+export function alternarGrupoTipologia(id, activo) {
+  gruposTipologiaActivos[id] = activo;
+  aplicarFiltros();
 }
 
 export function aplicarFiltroTipologia(valor) {

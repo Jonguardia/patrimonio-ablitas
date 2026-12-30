@@ -29,12 +29,8 @@
       <h2>Filtros</h2>
       <div id="filtros"></div>
 
-      <div id="filtro-tipologia-envoltorio" class="campo" hidden>
-        <label for="filtro-tipologia">Tipo de yacimiento arqueológico</label>
-        <select id="filtro-tipologia">
-          <option value="">Todos</option>
-        </select>
-      </div>
+      <h2>Tipo de yacimiento arqueológico</h2>
+      <div id="filtro-tipologia-grupos"></div>
     </aside>
     <main id="mapa"></main>
   </div>
@@ -42,37 +38,15 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { exigirSesion, cerrarSesion } from "./src/auth.js";
-    import {
-      iniciarMapa,
-      aplicarBusqueda,
-      buscarSugerencias,
-      centrarEnElemento,
-      obtenerTipologiasArqueologico,
-      aplicarFiltroTipologia,
-    } from "./src/mapa.js";
-    import { iniciarFiltros } from "./src/filtros.js";
+    import { iniciarMapa, aplicarBusqueda, buscarSugerencias, centrarEnElemento } from "./src/mapa.js";
+    import { iniciarFiltros, iniciarFiltroTipologia } from "./src/filtros.js";
 
     const sesion = await exigirSesion();
     if (sesion) {
       await iniciarMapa();
       iniciarFiltros();
+      iniciarFiltroTipologia();
       document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
-
-      const tipologias = obtenerTipologiasArqueologico();
-      if (tipologias.length > 0) {
-        const envoltorioTipologia = document.getElementById("filtro-tipologia-envoltorio");
-        const selectTipologia = document.getElementById("filtro-tipologia");
-        for (const tipologia of tipologias) {
-          const opcion = document.createElement("option");
-          opcion.value = tipologia;
-          opcion.textContent = tipologia;
-          selectTipologia.appendChild(opcion);
-        }
-        envoltorioTipologia.hidden = false;
-        selectTipologia.addEventListener("change", (evento) => {
-          aplicarFiltroTipologia(evento.target.value);
-        });
-      }
 
       const campoBuscador = document.getElementById("buscador");
       const listaSugerencias = document.getElementById("sugerencias-busqueda");
