@@ -7,6 +7,7 @@ const ETIQUETAS = {
   industrial: "Patrimonio industrial",
   natural: "Patrimonio natural",
   turistico: "Hitos turísticos",
+  equipamiento: "Equipamientos municipales",
 };
 
 export function iniciarFiltros() {

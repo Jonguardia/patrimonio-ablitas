@@ -224,6 +224,33 @@ body {
 .tarjeta-importar h2 { margin-bottom: 0; }
 .tarjeta-importar p { margin: 0; color: #555; font-size: 0.9rem; }
 .tarjeta-importar code { background: #f2f0e9; padding: 0.1rem 0.3rem; border-radius: 4px; }
+
+/* --- Responsive (movil / tablet) --- */
+@media (max-width: 720px) {
+  .barra-superior {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+  .barra-superior > div { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .boton-cabecera, .barra-superior button { margin-left: 0; }
+
+  .contenido { flex-direction: column; height: auto; }
+  .panel-filtros {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+    max-height: 40vh;
+  }
+  #mapa { height: 55vh; }
+
+  .tarjeta-formulario,
+  .tarjeta-ficha,
+  .tarjeta-importar {
+    padding: 1rem 1.2rem;
+  }
+  .cabecera-ficha { flex-direction: column; align-items: flex-start; }
+}
 .tarjeta-importar button {
   align-self: flex-start;
   padding: 0.6rem 1.2rem;

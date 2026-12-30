@@ -8,6 +8,7 @@ const ESTILO_POR_CATEGORIA = {
   industrial: { color: "#757575", radius: 7 },
   natural: { color: "#2E7D32", radius: 7 },
   turistico: { color: "#F9A825", radius: 7 },
+  equipamiento: { color: "#D81B60", radius: 7 },
 };
 
 let mapa;

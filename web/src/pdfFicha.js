@@ -80,6 +80,7 @@ function etiquetaCategoria(categoria) {
     industrial: "Patrimonio industrial",
     natural: "Patrimonio natural",
     turistico: "Hito turístico",
+    equipamiento: "Equipamiento municipal",
   };
   return etiquetas[categoria] || categoria;
 }

@@ -9,6 +9,7 @@ export const TABLA_POR_CATEGORIA = {
   industrial: "patrimonio_industrial",
   natural: "patrimonio_natural",
   turistico: "hitos_turisticos",
+  equipamiento: "equipamientos",
 };
 
 export const ETIQUETA_POR_CATEGORIA = {
@@ -18,6 +19,7 @@ export const ETIQUETA_POR_CATEGORIA = {
   industrial: "Patrimonio industrial",
   natural: "Patrimonio natural",
   turistico: "Hito turístico",
+  equipamiento: "Equipamiento municipal",
 };
 
 // type: "text" | "textarea" | "number" | "checkbox"
@@ -59,6 +61,12 @@ export const CAMPOS_POR_CATEGORIA = {
     { key: "descripcion", label: "Descripción", type: "textarea" },
     { key: "observaciones", label: "Observaciones", type: "textarea" },
     { key: "visitable", label: "Visitable", type: "checkbox" },
+  ],
+  equipamiento: [
+    { key: "tipo", label: "Tipo (sala, archivo, salón de conferencias…)", type: "text" },
+    { key: "capacidad", label: "Capacidad (personas)", type: "number" },
+    { key: "descripcion", label: "Descripción", type: "textarea" },
+    { key: "observaciones", label: "Observaciones", type: "textarea" },
   ],
 };
 

@@ -24,6 +24,7 @@ const ETIQUETAS_CAMPO = {
   observaciones: "Observaciones",
   tipo: "Tipo",
   visitable: "Visitable",
+  capacidad: "Capacidad (personas)",
 };
 
 let datosActuales = null;
