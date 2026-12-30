@@ -40,7 +40,7 @@ create or replace function public.obtener_elemento(p_categoria text, p_id bigint
 returns jsonb
 language plpgsql
 security invoker
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_tabla text := public.nombre_tabla_categoria(p_categoria);
@@ -76,7 +76,7 @@ create or replace function public.guardar_elemento(
 ) returns bigint
 language plpgsql
 security invoker
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_tabla   text := public.nombre_tabla_categoria(p_categoria);

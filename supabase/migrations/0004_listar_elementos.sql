@@ -11,7 +11,7 @@ create or replace function public.listar_elementos(p_categoria text)
 returns jsonb
 language plpgsql
 security invoker
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_tabla text := public.nombre_tabla_categoria(p_categoria);
