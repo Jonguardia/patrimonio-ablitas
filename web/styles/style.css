@@ -173,6 +173,16 @@ body {
 .cabecera-ficha .acciones-ficha button {
   margin-left: 0.5rem;
 }
+.acciones-ficha button {
+  padding: 0.4rem 0.9rem;
+  border: none;
+  border-radius: 6px;
+  background: #8B4513;
+  color: white;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.acciones-ficha button:hover { background: #713a0f; }
 
 /* --- Importar / exportar --- */
 .tarjeta-importar {
@@ -188,4 +198,16 @@ body {
 }
 .tarjeta-importar h2 { margin-bottom: 0; }
 .tarjeta-importar p { margin: 0; color: #555; font-size: 0.9rem; }
+.tarjeta-importar code { background: #f2f0e9; padding: 0.1rem 0.3rem; border-radius: 4px; }
+.tarjeta-importar button {
+  align-self: flex-start;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  background: #8B4513;
+  color: white;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.tarjeta-importar button:hover { background: #713a0f; }
 .progreso-importacion { font-size: 0.9rem; white-space: pre-wrap; }

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patrimonio Ablitas — Importar / Exportar</title>
+<link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <header class="barra-superior">
+    <h1>Importar / Exportar Excel</h1>
+    <div>
+      <a class="boton-cabecera" href="index.html">← Volver al mapa</a>
+    </div>
+  </header>
+
+  <div class="pagina-formulario">
+    <div class="tarjeta-importar">
+      <h2>Exportar todo a Excel</h2>
+      <p>Descarga un archivo .xlsx con una hoja por categoría. Útil para revisar, enviar a Marta, o como plantilla para después volver a importar con cambios.</p>
+      <button id="btn-exportar">Exportar a Excel</button>
+      <p id="estado-exportar" class="progreso-importacion"></p>
+    </div>
+
+    <div class="tarjeta-importar">
+      <h2>Importar desde Excel</h2>
+      <p>
+        El archivo debe tener el mismo formato que el exportado arriba: una hoja por categoría,
+        con columnas <code>nombre</code>, <code>municipio</code>, <code>lat</code>, <code>lng</code>
+        y el resto de campos propios de la categoría. Si una fila trae <code>id</code>, se
+        actualiza ese elemento; si no trae <code>id</code>, se crea uno nuevo.
+      </p>
+      <div class="campo">
+        <label for="categoria-importar">Categoría a importar</label>
+        <select id="categoria-importar"></select>
+      </div>
+      <div class="campo">
+        <label for="archivo-importar">Archivo .xlsx</label>
+        <input type="file" id="archivo-importar" accept=".xlsx,.xls" />
+      </div>
+      <button id="btn-importar">Importar</button>
+      <p id="estado-importar" class="progreso-importacion"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script type="module">
+    import { exigirSesion } from "./src/auth.js";
+    import { exportarTodoAExcel, importarDesdeExcel } from "./src/excel.js";
+    import { ETIQUETA_POR_CATEGORIA } from "./src/categorias.js";
+
+    const sesion = await exigirSesion();
+    if (!sesion) throw new Error("sin sesion");
+
+    const selectCategoria = document.getElementById("categoria-importar");
+    for (const [valor, etiqueta] of Object.entries(ETIQUETA_POR_CATEGORIA)) {
+      const opcion = document.createElement("option");
+      opcion.value = valor;
+      opcion.textContent = etiqueta;
+      selectCategoria.appendChild(opcion);
+    }
+
+    document.getElementById("btn-exportar").addEventListener("click", async () => {
+      const estado = document.getElementById("estado-exportar");
+      try {
+        await exportarTodoAExcel((texto) => (estado.textContent = texto));
+      } catch (error) {
+        console.error(error);
+        estado.textContent = "Error al exportar: " + error.message;
+      }
+    });
+
+    document.getElementById("btn-importar").addEventListener("click", async () => {
+      const estado = document.getElementById("estado-importar");
+      const archivo = document.getElementById("archivo-importar").files[0];
+      if (!archivo) {
+        estado.textContent = "Elige primero un archivo .xlsx.";
+        return;
+      }
+      try {
+        const resultado = await importarDesdeExcel(
+          archivo,
+          selectCategoria.value,
+          (texto) => (estado.textContent = texto)
+        );
+        estado.textContent =
+          `Hecho: ${resultado.insertadas} nuevas, ${resultado.actualizadas} actualizadas` +
+          (resultado.errores ? `, ${resultado.errores} con error (revisa la consola F12).` : ".");
+      } catch (error) {
+        console.error(error);
+        estado.textContent = "Error al importar: " + error.message;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -3,7 +3,6 @@ import {
   TABLA_POR_CATEGORIA,
   ETIQUETA_POR_CATEGORIA,
   CAMPOS_POR_CATEGORIA,
-  CAMPOS_INICIALES,
 } from "./categorias.js";
 
 const parametros = new URLSearchParams(window.location.search);
