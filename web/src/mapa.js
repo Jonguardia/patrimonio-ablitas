@@ -148,7 +148,7 @@ function aplicarFiltros() {
     const tipologiaOk =
       tipologiaSeleccionada === "" ||
       registro.categoria !== "arqueologico" ||
-      registro.clasificacion === tipologiaSeleccionada;
+      separarTipologias(registro.clasificacion).includes(tipologiaSeleccionada);
     if (categoriaOk && textoOk && tipologiaOk) {
       capa.addTo(capasPorCategoria[registro.categoria]);
       visibles++;
@@ -176,16 +176,34 @@ export function categoriasDisponibles() {
   return CATEGORIAS_VISIBLES;
 }
 
+// Un mismo yacimiento puede abarcar varias epocas a la vez (p.ej. "Bronce,
+// Eneolitico" si el lugar estuvo ocupado en ambos periodos), igual que en
+// QGIS un yacimiento puede aparecer a la vez en la capa "Bronce" y en la
+// capa "Eneoliticos". Por eso "clasificacion_cultural" es un texto libre
+// que puede traer varios periodos separados por coma, punto y coma, barra
+// o la palabra "y". Esta funcion separa ese texto en los periodos
+// individuales que contiene.
+function separarTipologias(texto) {
+  if (!texto) return [];
+  return texto
+    .split(/[,;/]| y /i)
+    .map((parte) => parte.trim())
+    .filter((parte) => parte !== "");
+}
+
 // Valores distintos de "clasificacion" (clasificacion_cultural en la
 // tabla) presentes entre los yacimientos arqueologicos cargados, para
 // construir el desplegable de "tipo de yacimiento". Se calculan de los
 // datos reales en vez de un listado fijo, asi siempre reflejan lo que
-// hay de verdad en la base de datos.
+// hay de verdad en la base de datos, y cada yacimiento con varios
+// periodos aporta una opcion por cada uno de ellos (igual que en QGIS).
 export function obtenerTipologiasArqueologico() {
   const valores = new Set();
   for (const { registro } of entradas) {
-    if (registro.categoria === "arqueologico" && registro.clasificacion) {
-      valores.add(registro.clasificacion);
+    if (registro.categoria === "arqueologico") {
+      for (const tipologia of separarTipologias(registro.clasificacion)) {
+        valores.add(tipologia);
+      }
     }
   }
   return [...valores].sort((a, b) => a.localeCompare(b, "es"));

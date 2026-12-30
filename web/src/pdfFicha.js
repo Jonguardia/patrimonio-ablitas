@@ -4,15 +4,10 @@
 //
 // LOGOS: el convenio exige que los materiales de difusion lleven el
 // escudo/logo del Ayuntamiento de Ablitas y el del Gobierno de Navarra.
-// El del Ayuntamiento ya esta incrustado (logoAyuntamiento.js, PNG en
-// base64 para no depender de una peticion de red aparte). El del
-// Gobierno de Navarra sigue pendiente: en cuanto se tenga el archivo
-// de imagen real (no la pagina web de Wikipedia, si no la imagen en si,
-// p.ej. descargandola directamente desde
-// https://upload.wikimedia.org/wikipedia/commons/a/a4/Logotipo_del_Gobierno_de_Navarra.svg),
-// convertirla a PNG igual que se hizo con el escudo de Ablitas y
-// repetir el mismo patron en dibujarLogos().
+// Ambos estan incrustados como PNG en base64 (logoAyuntamiento.js y
+// logoGobiernoNavarra.js) para no depender de una peticion de red aparte.
 import { LOGO_AYUNTAMIENTO_DATAURL } from "./logoAyuntamiento.js";
+import { LOGO_GOBIERNO_NAVARRA_DATAURL } from "./logoGobiernoNavarra.js";
 
 export function generarPdfFicha({ categoria, datos, etiquetasCampo }) {
   const { jsPDF } = window.jspdf;
@@ -67,13 +62,17 @@ function dibujarLogos(doc, anchoPagina) {
   const anchoEscudo = alturaEscudo * (156 / 200);
   doc.addImage(LOGO_AYUNTAMIENTO_DATAURL, "PNG", 14, 8, anchoEscudo, alturaEscudo);
 
-  // Gobierno de Navarra: pendiente de incrustar la imagen real (ver nota arriba)
-  doc.setDrawColor(200);
-  doc.setFontSize(7);
-  doc.setTextColor(150);
-  doc.rect(anchoPagina - 49, 10, 35, 14);
-  doc.text("LOGO GOBIERNO\nDE NAVARRA", anchoPagina - 47, 16, { maxWidth: 31 });
-  doc.setTextColor(0);
+  // Logo real del Gobierno de Navarra (proporcion 3840x964 del PNG original)
+  const anchoLogoGN = 42;
+  const altoLogoGN = anchoLogoGN * (964 / 3840);
+  doc.addImage(
+    LOGO_GOBIERNO_NAVARRA_DATAURL,
+    "PNG",
+    anchoPagina - 14 - anchoLogoGN,
+    8 + (alturaEscudo - altoLogoGN) / 2,
+    anchoLogoGN,
+    altoLogoGN
+  );
 }
 
 function etiquetaCategoria(categoria) {
