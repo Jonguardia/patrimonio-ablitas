@@ -1,5 +1,5 @@
 import { supabase } from "./supabaseClient.js";
-import { TABLA_POR_CATEGORIA, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
+import { ETIQUETA_POR_CATEGORIA, CATEGORIAS_VISIBLES } from "./categorias.js";
 
 // --- EXPORTAR --------------------------------------------------------
 // Genera un .xlsx con una hoja por categoria, usando exactamente las
@@ -9,7 +9,7 @@ import { TABLA_POR_CATEGORIA, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
 export async function exportarTodoAExcel(actualizarEstado) {
   const libro = XLSX.utils.book_new();
 
-  for (const categoria of Object.keys(TABLA_POR_CATEGORIA)) {
+  for (const categoria of CATEGORIAS_VISIBLES) {
     actualizarEstado?.(`Exportando ${ETIQUETA_POR_CATEGORIA[categoria]}…`);
     const { data, error } = await supabase.rpc("listar_elementos", { p_categoria: categoria });
     if (error) {

@@ -2,6 +2,13 @@
 // formulario. Si se anade una columna nueva en el esquema SQL, hay que
 // reflejarla aqui tambien para que aparezca en el formulario.
 
+// Categorias que se muestran de verdad en la web (mapa, formulario,
+// importar/exportar). Las demas (industrial, natural, turistico,
+// equipamiento) se quedan definidas mas abajo por si se activan en el
+// futuro, pero Marta ha confirmado que por ahora la Fase I solo cubre
+// estas tres: arqueologico, religioso y civil.
+export const CATEGORIAS_VISIBLES = ["arqueologico", "religioso", "civil"];
+
 export const TABLA_POR_CATEGORIA = {
   arqueologico: "patrimonio_arqueologico",
   religioso: "patrimonio_religioso",

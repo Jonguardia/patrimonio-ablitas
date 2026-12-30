@@ -1,4 +1,5 @@
 import { supabase } from "./supabaseClient.js";
+import { CATEGORIAS_VISIBLES } from "./categorias.js";
 
 // Colores por categoria, para distinguir en el mapa
 const ESTILO_POR_CATEGORIA = {
@@ -16,8 +17,9 @@ let capasPorCategoria = {}; // categoria -> L.layerGroup (anadido al mapa)
 let entradas = [];          // [{ registro, capa, nombreNormalizado }]
 let categoriaVisible = {};  // categoria -> bool
 let textoBusqueda = "";
+let tipologiaSeleccionada = ""; // filtro adicional, solo aplica a "arqueologico"
 
-export function iniciarMapa() {
+export async function iniciarMapa() {
   mapa = L.map("mapa").setView([42.0, -1.65], 13); // centro aproximado de Ablitas
 
   // --- Capas base ---
@@ -52,12 +54,12 @@ export function iniciarMapa() {
     }
   ).addTo(mapa);
 
-  for (const categoria of Object.keys(ESTILO_POR_CATEGORIA)) {
+  for (const categoria of CATEGORIAS_VISIBLES) {
     capasPorCategoria[categoria] = L.layerGroup().addTo(mapa);
     categoriaVisible[categoria] = true;
   }
 
-  cargarDatos();
+  await cargarDatos();
 }
 
 async function cargarDatos() {
@@ -143,7 +145,11 @@ function aplicarFiltros() {
     const { registro, capa, nombreNormalizado } = entrada;
     const categoriaOk = categoriaVisible[registro.categoria];
     const textoOk = textoBusqueda === "" || nombreNormalizado.includes(textoBusqueda);
-    if (categoriaOk && textoOk) {
+    const tipologiaOk =
+      tipologiaSeleccionada === "" ||
+      registro.categoria !== "arqueologico" ||
+      registro.clasificacion === tipologiaSeleccionada;
+    if (categoriaOk && textoOk && tipologiaOk) {
       capa.addTo(capasPorCategoria[registro.categoria]);
       visibles++;
     }
@@ -167,7 +173,27 @@ export function aplicarBusqueda(texto) {
 }
 
 export function categoriasDisponibles() {
-  return Object.keys(ESTILO_POR_CATEGORIA);
+  return CATEGORIAS_VISIBLES;
+}
+
+// Valores distintos de "clasificacion" (clasificacion_cultural en la
+// tabla) presentes entre los yacimientos arqueologicos cargados, para
+// construir el desplegable de "tipo de yacimiento". Se calculan de los
+// datos reales en vez de un listado fijo, asi siempre reflejan lo que
+// hay de verdad en la base de datos.
+export function obtenerTipologiasArqueologico() {
+  const valores = new Set();
+  for (const { registro } of entradas) {
+    if (registro.categoria === "arqueologico" && registro.clasificacion) {
+      valores.add(registro.clasificacion);
+    }
+  }
+  return [...valores].sort((a, b) => a.localeCompare(b, "es"));
+}
+
+export function aplicarFiltroTipologia(valor) {
+  tipologiaSeleccionada = valor || "";
+  aplicarFiltros();
 }
 
 // Para el desplegable de sugerencias de busqueda: devuelve hasta

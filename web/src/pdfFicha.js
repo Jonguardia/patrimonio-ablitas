@@ -3,12 +3,16 @@
 // porque la version UMD de jsPDF es mas sencilla de usar asi).
 //
 // LOGOS: el convenio exige que los materiales de difusion lleven el
-// logo del Ayuntamiento de Ablitas y el del Gobierno de Navarra. Este
-// script deja reservado el hueco y dibuja un rectangulo de aviso en su
-// lugar porque no tenemos los archivos de imagen de esos logos. En
-// cuanto los tengais (p.ej. logo-ayuntamiento.png y
-// logo-gobierno-navarra.png dentro de web/assets/), sustituir el
-// bloque "dibujarLogos" para usar doc.addImage(...) con esas imagenes.
+// escudo/logo del Ayuntamiento de Ablitas y el del Gobierno de Navarra.
+// El del Ayuntamiento ya esta incrustado (logoAyuntamiento.js, PNG en
+// base64 para no depender de una peticion de red aparte). El del
+// Gobierno de Navarra sigue pendiente: en cuanto se tenga el archivo
+// de imagen real (no la pagina web de Wikipedia, si no la imagen en si,
+// p.ej. descargandola directamente desde
+// https://upload.wikimedia.org/wikipedia/commons/a/a4/Logotipo_del_Gobierno_de_Navarra.svg),
+// convertirla a PNG igual que se hizo con el escudo de Ablitas y
+// repetir el mismo patron en dibujarLogos().
+import { LOGO_AYUNTAMIENTO_DATAURL } from "./logoAyuntamiento.js";
 
 export function generarPdfFicha({ categoria, datos, etiquetasCampo }) {
   const { jsPDF } = window.jspdf;
@@ -58,17 +62,17 @@ export function generarPdfFicha({ categoria, datos, etiquetasCampo }) {
 }
 
 function dibujarLogos(doc, anchoPagina) {
+  // Escudo real del Ayuntamiento de Ablitas (proporcion 156x200 del PNG original)
+  const alturaEscudo = 16;
+  const anchoEscudo = alturaEscudo * (156 / 200);
+  doc.addImage(LOGO_AYUNTAMIENTO_DATAURL, "PNG", 14, 8, anchoEscudo, alturaEscudo);
+
+  // Gobierno de Navarra: pendiente de incrustar la imagen real (ver nota arriba)
   doc.setDrawColor(200);
-  doc.setFillColor(245, 245, 245);
   doc.setFontSize(7);
   doc.setTextColor(150);
-
-  doc.rect(14, 10, 35, 14);
-  doc.text("LOGO AYUNTAMIENTO\nDE ABLITAS", 16, 16, { maxWidth: 31 });
-
   doc.rect(anchoPagina - 49, 10, 35, 14);
   doc.text("LOGO GOBIERNO\nDE NAVARRA", anchoPagina - 47, 16, { maxWidth: 31 });
-
   doc.setTextColor(0);
 }
 

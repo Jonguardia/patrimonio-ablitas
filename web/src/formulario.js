@@ -3,6 +3,7 @@ import {
   TABLA_POR_CATEGORIA,
   ETIQUETA_POR_CATEGORIA,
   CAMPOS_POR_CATEGORIA,
+  CATEGORIAS_VISIBLES,
 } from "./categorias.js";
 
 const parametros = new URLSearchParams(window.location.search);
@@ -14,10 +15,10 @@ let marcador = null;
 
 export async function iniciarFormulario() {
   const selectCategoria = document.getElementById("categoria");
-  for (const [valor, etiqueta] of Object.entries(ETIQUETA_POR_CATEGORIA)) {
+  for (const valor of CATEGORIAS_VISIBLES) {
     const opcion = document.createElement("option");
     opcion.value = valor;
-    opcion.textContent = etiqueta;
+    opcion.textContent = ETIQUETA_POR_CATEGORIA[valor];
     selectCategoria.appendChild(opcion);
   }
   selectCategoria.value = categoriaInicial;

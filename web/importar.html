@@ -47,16 +47,16 @@
   <script type="module">
     import { exigirSesion } from "./src/auth.js";
     import { exportarTodoAExcel, importarDesdeExcel } from "./src/excel.js";
-    import { ETIQUETA_POR_CATEGORIA } from "./src/categorias.js";
+    import { ETIQUETA_POR_CATEGORIA, CATEGORIAS_VISIBLES } from "./src/categorias.js";
 
     const sesion = await exigirSesion();
     if (!sesion) throw new Error("sin sesion");
 
     const selectCategoria = document.getElementById("categoria-importar");
-    for (const [valor, etiqueta] of Object.entries(ETIQUETA_POR_CATEGORIA)) {
+    for (const valor of CATEGORIAS_VISIBLES) {
       const opcion = document.createElement("option");
       opcion.value = valor;
-      opcion.textContent = etiqueta;
+      opcion.textContent = ETIQUETA_POR_CATEGORIA[valor];
       selectCategoria.appendChild(opcion);
     }
 
