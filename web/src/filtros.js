@@ -20,6 +20,7 @@ export function iniciarFiltros() {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = true;
+    checkbox.dataset.categoria = categoria;
     checkbox.addEventListener("change", () => alternarCategoria(categoria, checkbox.checked));
 
     etiqueta.appendChild(checkbox);

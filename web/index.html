@@ -21,7 +21,10 @@
   <div class="contenido">
     <aside class="panel-filtros">
       <h2>Buscar</h2>
-      <input type="search" id="buscador" placeholder="Buscar por nombre…" />
+      <div class="buscador-envoltorio">
+        <input type="search" id="buscador" placeholder="Buscar por nombre…" autocomplete="off" />
+        <ul id="sugerencias-busqueda" class="sugerencias-busqueda" hidden></ul>
+      </div>
 
       <h2>Filtros</h2>
       <div id="filtros"></div>
@@ -32,7 +35,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { exigirSesion, cerrarSesion } from "./src/auth.js";
-    import { iniciarMapa, aplicarBusqueda } from "./src/mapa.js";
+    import { iniciarMapa, aplicarBusqueda, buscarSugerencias, centrarEnElemento } from "./src/mapa.js";
     import { iniciarFiltros } from "./src/filtros.js";
 
     const sesion = await exigirSesion();
@@ -41,11 +44,47 @@
       iniciarFiltros();
       document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
 
+      const campoBuscador = document.getElementById("buscador");
+      const listaSugerencias = document.getElementById("sugerencias-busqueda");
       let temporizador;
-      document.getElementById("buscador").addEventListener("input", (evento) => {
+
+      campoBuscador.addEventListener("input", (evento) => {
         clearTimeout(temporizador);
-        temporizador = setTimeout(() => aplicarBusqueda(evento.target.value), 150);
+        const texto = evento.target.value;
+        temporizador = setTimeout(() => {
+          aplicarBusqueda(texto);
+          mostrarSugerencias(buscarSugerencias(texto));
+        }, 150);
       });
+
+      campoBuscador.addEventListener("blur", () => {
+        // pequeño retraso para que el "click" en una sugerencia llegue antes de ocultarla
+        setTimeout(() => (listaSugerencias.hidden = true), 150);
+      });
+      campoBuscador.addEventListener("focus", () => {
+        if (listaSugerencias.childElementCount > 0) listaSugerencias.hidden = false;
+      });
+
+      function mostrarSugerencias(sugerencias) {
+        listaSugerencias.innerHTML = "";
+        if (sugerencias.length === 0) {
+          listaSugerencias.hidden = true;
+          return;
+        }
+        for (const sugerencia of sugerencias) {
+          const item = document.createElement("li");
+          item.textContent = sugerencia.nombre;
+          item.addEventListener("mousedown", (evento) => {
+            evento.preventDefault(); // evita que el input pierda el foco antes del click
+            campoBuscador.value = sugerencia.nombre;
+            aplicarBusqueda(sugerencia.nombre);
+            centrarEnElemento(sugerencia.categoria, sugerencia.id);
+            listaSugerencias.hidden = true;
+          });
+          listaSugerencias.appendChild(item);
+        }
+        listaSugerencias.hidden = false;
+      }
     }
   </script>
 </body>

@@ -168,3 +168,33 @@ export function aplicarBusqueda(texto) {
 export function categoriasDisponibles() {
   return Object.keys(ESTILO_POR_CATEGORIA);
 }
+
+// Para el desplegable de sugerencias de busqueda: devuelve hasta
+// "maximo" coincidencias con nombre + categoria + id.
+export function buscarSugerencias(texto, maximo = 8) {
+  const normal = normalizarTexto(texto || "");
+  if (!normal) return [];
+  return entradas
+    .filter((e) => e.nombreNormalizado.includes(normal))
+    .slice(0, maximo)
+    .map((e) => ({ id: e.registro.id, categoria: e.registro.categoria, nombre: e.registro.nombre }));
+}
+
+// Centra el mapa en un elemento concreto (elegido en el desplegable de
+// sugerencias) y abre su ficha emergente. Si su categoria estaba oculta
+// por los filtros, la vuelve a mostrar primero.
+export function centrarEnElemento(categoria, id) {
+  const entrada = entradas.find((e) => e.registro.categoria === categoria && e.registro.id === id);
+  if (!entrada) return;
+
+  if (!categoriaVisible[categoria]) {
+    categoriaVisible[categoria] = true;
+    const casilla = document.querySelector(`#filtros input[data-categoria="${categoria}"]`);
+    if (casilla) casilla.checked = true;
+    aplicarFiltros();
+  }
+
+  const centro = entrada.capa.getBounds().getCenter();
+  mapa.setView(centro, 17);
+  entrada.capa.openPopup(centro);
+}
