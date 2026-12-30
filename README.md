@@ -31,7 +31,15 @@ y por qué se descartaron otras opciones.
    `SUPABASE_ANON_KEY` en GitHub (Settings > Secrets and variables >
    Actions) para que `.github/workflows/keepalive.yml` evite que el
    proyecto gratuito se pause por inactividad.
-7. **Desplegar `web/`** en Cloudflare Pages (o Vercel/Netlify): conectar
+7. **Actualizar la vista del mapa**: pega el contenido de
+   `supabase/migrations/0002_vista_geojson.sql` en el editor SQL de
+   Supabase y ejecútalo (hace que `v_mapa_patrimonio` devuelva las
+   geometrías en formato GeoJSON, que es lo que entiende el mapa web).
+8. **Rellenar la clave pública en el código web**: abre
+   `web/src/supabaseClient.js` y sustituye `PEGA_AQUI_TU_ANON_KEY` por
+   tu `anon public key` (Project Settings > API Keys en Supabase). Es
+   una clave pensada para ser pública; la protección real la da RLS.
+9. **Desplegar `web/`** en Cloudflare Pages (o Vercel/Netlify): conectar
    el repo, carpeta de salida `web/`, sin más configuración.
 
 ## Estado
@@ -44,9 +52,11 @@ y por qué se descartaron otras opciones.
 - [ ] Patrimonio industrial, natural curado e hitos turísticos — pendiente de decidir alcance con Marta
 - [x] Script de carga desde Excel (`data/scripts/excel_a_supabase.py`)
 - [x] Keep-alive de Supabase (`.github/workflows/keepalive.yml`)
-- [ ] Visor de mapa (Leaflet + capas SITNA/IGN) — `web/src/mapa.js`
-- [ ] Login (Supabase Auth) — `web/src/auth.js`
-- [ ] Filtros y buscador — `web/src/filtros.js`
+- [x] Esqueleto del visor de mapa (Leaflet + base OSM/PNOA) — `web/src/mapa.js` — pendiente: nombre exacto de la capa WMS de IDENA/SITNA
+- [x] Login (Supabase Auth) — `web/login.html` + `web/src/auth.js`
+- [x] Filtros por categoría (mostrar/ocultar capas) — `web/src/filtros.js`
+- [ ] Pendiente antes de usar: rellenar `anon key` en `web/src/supabaseClient.js`, ejecutar `0002_vista_geojson.sql`, desplegar en Cloudflare Pages
+- [ ] Buscador por texto libre y filtros adicionales (clasificación, conservación, protección)
 - [ ] Formulario de alta/edición — `web/src/formulario.js`
 - [ ] Import/export Excel — `web/src/excel.js`
 - [ ] Fichas PDF — `web/src/pdfFicha.js`
