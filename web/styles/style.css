@@ -1,0 +1,84 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: #222;
+}
+
+/* --- Login --- */
+.pagina-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f2f0e9;
+}
+.tarjeta-login {
+  background: white;
+  padding: 2rem 2.5rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.tarjeta-login h1 { margin: 0 0 0.25rem 0; font-size: 1.3rem; }
+.subtitulo { margin: 0 0 1rem 0; color: #666; font-size: 0.9rem; }
+.tarjeta-login label { font-size: 0.85rem; font-weight: 600; margin-top: 0.5rem; }
+.tarjeta-login input {
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+.tarjeta-login button {
+  margin-top: 1rem;
+  padding: 0.6rem;
+  background: #8B4513;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.tarjeta-login button:hover { background: #713a0f; }
+.error { color: #b00020; font-size: 0.85rem; }
+
+/* --- App principal --- */
+.barra-superior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  background: #8B4513;
+  color: white;
+}
+.barra-superior h1 { font-size: 1.1rem; margin: 0; }
+.barra-superior button {
+  margin-left: 1rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid white;
+  background: transparent;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.contenido {
+  display: flex;
+  height: calc(100vh - 52px);
+}
+.panel-filtros {
+  width: 240px;
+  padding: 1rem;
+  border-right: 1px solid #ddd;
+  overflow-y: auto;
+}
+.panel-filtros h2 { font-size: 1rem; margin-top: 0; }
+.filtro-item { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; }
+
+#mapa { flex: 1; }
+
+.ficha-popup h3 { margin: 0 0 0.3rem 0; }
+.ficha-popup p { margin: 0.2rem 0; font-size: 0.85rem; }

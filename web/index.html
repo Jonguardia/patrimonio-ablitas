@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patrimonio Ablitas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <header class="barra-superior">
+    <h1>Patrimonio Cultural de Ablitas</h1>
+    <div>
+      <span id="estado-carga">Cargando…</span>
+      <button id="btn-logout">Salir</button>
+    </div>
+  </header>
+
+  <div class="contenido">
+    <aside class="panel-filtros">
+      <h2>Filtros</h2>
+      <div id="filtros"></div>
+    </aside>
+    <main id="mapa"></main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    import { exigirSesion, cerrarSesion } from "./src/auth.js";
+    import { iniciarMapa } from "./src/mapa.js";
+    import { iniciarFiltros } from "./src/filtros.js";
+
+    const sesion = await exigirSesion();
+    if (sesion) {
+      iniciarMapa();
+      iniciarFiltros();
+      document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
+    }
+  </script>
+</body>
+</html>
