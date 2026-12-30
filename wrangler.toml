@@ -1,0 +1,10 @@
+# Configuracion para desplegar web/ como sitio estatico en Cloudflare
+# Workers (que ahora incluye lo que antes era "Cloudflare Pages").
+# No hay codigo de servidor: "assets" le dice a Cloudflare que sirva
+# directamente los archivos de la carpeta web/ tal cual.
+
+name = "patrimonio-ablitas"
+compatibility_date = "2026-12-30"
+
+[assets]
+directory = "./web"
