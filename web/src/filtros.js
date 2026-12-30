@@ -1,4 +1,12 @@
-import { alternarCategoria, categoriasDisponibles, GRUPOS_TIPOLOGIA, alternarGrupoTipologia } from "./mapa.js";
+import {
+  alternarCategoria,
+  categoriasDisponibles,
+  GRUPOS_TIPOLOGIA,
+  alternarGrupoTipologia,
+  CAPAS_REFERENCIA_DEFS,
+  alternarCapaBase,
+  alternarCapaReferencia,
+} from "./mapa.js";
 
 const ETIQUETAS = {
   arqueologico: "Yacimientos arqueológicos",
@@ -49,6 +57,58 @@ export function iniciarFiltroTipologia() {
 
     etiqueta.appendChild(checkbox);
     etiqueta.append(" " + grupo.etiqueta);
+    contenedor.appendChild(etiqueta);
+  }
+}
+
+// Capa base del mapa (OpenStreetMap / Ortofoto), como botones de radio
+// en la columna, en vez del control flotante de Leaflet.
+export function iniciarCapaBase() {
+  const contenedor = document.getElementById("filtro-capa-base");
+  if (!contenedor) return;
+  contenedor.innerHTML = "";
+
+  const opciones = [
+    { valor: "osm", etiqueta: "Mapa (OpenStreetMap)" },
+    { valor: "ortofoto", etiqueta: "Ortofoto (PNOA/IGN)" },
+  ];
+
+  for (const [indice, opcion] of opciones.entries()) {
+    const etiqueta = document.createElement("label");
+    etiqueta.className = "filtro-item";
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "capa-base";
+    radio.checked = indice === 0;
+    radio.addEventListener("change", () => {
+      if (radio.checked) alternarCapaBase(opcion.valor);
+    });
+
+    etiqueta.appendChild(radio);
+    etiqueta.append(" " + opcion.etiqueta);
+    contenedor.appendChild(etiqueta);
+  }
+}
+
+// Capas de referencia (catastro, limite municipal, habitats...), como
+// casillas en la columna. Apagadas por defecto.
+export function iniciarCapasReferencia() {
+  const contenedor = document.getElementById("filtro-capas-referencia");
+  if (!contenedor) return;
+  contenedor.innerHTML = "";
+
+  for (const capa of CAPAS_REFERENCIA_DEFS) {
+    const etiqueta = document.createElement("label");
+    etiqueta.className = "filtro-item";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = false;
+    checkbox.addEventListener("change", () => alternarCapaReferencia(capa.id, checkbox.checked));
+
+    etiqueta.appendChild(checkbox);
+    etiqueta.append(" " + capa.etiqueta);
     contenedor.appendChild(etiqueta);
   }
 }

@@ -31,6 +31,12 @@
 
       <h2>Tipo de yacimiento arqueológico</h2>
       <div id="filtro-tipologia-grupos"></div>
+
+      <h2>Mapa base</h2>
+      <div id="filtro-capa-base"></div>
+
+      <h2>Capas de referencia</h2>
+      <div id="filtro-capas-referencia"></div>
     </aside>
     <main id="mapa"></main>
   </div>
@@ -39,13 +45,20 @@
   <script type="module">
     import { exigirSesion, cerrarSesion } from "./src/auth.js";
     import { iniciarMapa, aplicarBusqueda, buscarSugerencias, centrarEnElemento } from "./src/mapa.js";
-    import { iniciarFiltros, iniciarFiltroTipologia } from "./src/filtros.js";
+    import {
+      iniciarFiltros,
+      iniciarFiltroTipologia,
+      iniciarCapaBase,
+      iniciarCapasReferencia,
+    } from "./src/filtros.js";
 
     const sesion = await exigirSesion();
     if (sesion) {
       await iniciarMapa();
       iniciarFiltros();
       iniciarFiltroTipologia();
+      iniciarCapaBase();
+      iniciarCapasReferencia();
       document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
 
       const campoBuscador = document.getElementById("buscador");

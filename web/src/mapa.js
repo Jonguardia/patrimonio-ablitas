@@ -18,6 +18,20 @@ let entradas = [];          // [{ registro, capa, nombreNormalizado }]
 let categoriaVisible = {};  // categoria -> bool
 let textoBusqueda = "";
 
+let capaBaseOsm;
+let capaBaseOrtofoto;
+let capaBaseActual;
+const capasReferencia = {}; // id -> L.layer (catastro, limite municipal, habitats...)
+
+// Definicion de las capas de referencia para construir los controles de
+// la columna izquierda, en el mismo orden en que deben aparecer.
+export const CAPAS_REFERENCIA_DEFS = [
+  { id: "catastro", etiqueta: "Catastro (IDENA/SITNA)" },
+  { id: "limite_municipal", etiqueta: "Límite municipal" },
+  { id: "habitats_prioritarios", etiqueta: "Hábitats prioritarios" },
+  { id: "habitats_interes", etiqueta: "Hábitats de interés" },
+];
+
 // Grupos de periodo arqueologico, calcados de las capas del proyecto
 // QGIS ("Yacimientos Edad Media y posterior", "Yacimientos Hierro",
 // etc). Cada grupo coincide si el texto de "clasificacion_cultural"
@@ -42,87 +56,94 @@ for (const grupo of GRUPOS_TIPOLOGIA) gruposTipologiaActivos[grupo.id] = true;
 export async function iniciarMapa() {
   mapa = L.map("mapa").setView([42.0, -1.65], 13); // centro aproximado de Ablitas
 
-  // --- Capas base ---
-  const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  // --- Capas base (se eligen con botones en la columna izquierda, no
+  // con el control flotante de Leaflet: es mas intuitivo para alguien
+  // que no esta acostumbrado a un SIG) ---
+  capaBaseOsm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",
   });
 
-  const ortofotoIGN = L.tileLayer.wms("https://www.ign.es/wms-inspire/pnoa-ma?", {
+  capaBaseOrtofoto = L.tileLayer.wms("https://www.ign.es/wms-inspire/pnoa-ma?", {
     layers: "OI.OrthoimageCoverage",
     format: "image/jpeg",
     transparent: false,
     attribution: "PNOA — Instituto Geográfico Nacional",
   });
 
+  capaBaseActual = capaBaseOsm;
+  capaBaseActual.addTo(mapa);
+
   // Grupo de capas de catastro de IDENA (parcelas rusticas, urbanas, viales...)
-  const catastroIdena = L.tileLayer.wms("http://idena.navarra.es/ogc/wms", {
+  capasReferencia.catastro = L.tileLayer.wms("http://idena.navarra.es/ogc/wms", {
     layers: "IDENA:catastro",
     format: "image/png",
     transparent: true,
     attribution: "IDENA — Gobierno de Navarra",
   });
 
-  osm.addTo(mapa);
-
-  const controlCapas = L.control
-    .layers(
-      {
-        "Mapa (OpenStreetMap)": osm,
-        "Ortofoto (PNOA/IGN)": ortofotoIGN,
-      },
-      {
-        "Catastro (IDENA/SITNA)": catastroIdena,
-      }
-    )
-    .addTo(mapa);
-
   for (const categoria of CATEGORIAS_VISIBLES) {
     capasPorCategoria[categoria] = L.layerGroup().addTo(mapa);
     categoriaVisible[categoria] = true;
   }
 
-  await Promise.all([cargarDatos(), cargarCapasReferencia(controlCapas)]);
+  await Promise.all([cargarDatos(), cargarCapasReferencia()]);
+}
+
+// Cambia la capa base (fondo del mapa): "osm" o "ortofoto".
+export function alternarCapaBase(nombre) {
+  const nueva = nombre === "ortofoto" ? capaBaseOrtofoto : capaBaseOsm;
+  if (nueva === capaBaseActual) return;
+  mapa.removeLayer(capaBaseActual);
+  capaBaseActual = nueva;
+  capaBaseActual.addTo(mapa);
+}
+
+// Muestra/oculta una capa de referencia (catastro, limite municipal,
+// habitats...) por su id, definido en CAPAS_REFERENCIA_DEFS.
+export function alternarCapaReferencia(id, visible) {
+  const capa = capasReferencia[id];
+  if (!capa) return;
+  if (visible) capa.addTo(mapa);
+  else mapa.removeLayer(capa);
 }
 
 // Capas de referencia tomadas del proyecto QGIS (exportadas a GeoJSON):
 // limite municipal, habitats prioritarios y habitats de interes. Se
-// cargan como ficheros estaticos (web/data/*.geojson) y se anaden al
-// mismo selector de capas que el catastro, apagadas por defecto para
-// no saturar el mapa a quien no las necesite.
-async function cargarCapasReferencia(controlCapas) {
+// cargan como ficheros estaticos (web/data/*.geojson), apagadas por
+// defecto para no saturar el mapa a quien no las necesite.
+async function cargarCapasReferencia() {
   const definiciones = [
     {
-      nombre: "Límite municipal",
+      id: "limite_municipal",
       archivo: "data/limite_municipal.geojson",
       estilo: { color: "#B71C1C", weight: 3, fill: false },
     },
     {
-      nombre: "Hábitats prioritarios",
+      id: "habitats_prioritarios",
       archivo: "data/habitats_prioritarios.geojson",
       estilo: { color: "#1B5E20", weight: 1, fillColor: "#2E7D32", fillOpacity: 0.35 },
     },
     {
-      nombre: "Hábitats de interés",
+      id: "habitats_interes",
       archivo: "data/habitats_interes.geojson",
       estilo: { color: "#01579B", weight: 1, fillColor: "#0288D1", fillOpacity: 0.25 },
     },
   ];
 
-  for (const { nombre, archivo, estilo } of definiciones) {
+  for (const { id, archivo, estilo } of definiciones) {
     try {
       const respuesta = await fetch(archivo);
       if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
       const geojson = await respuesta.json();
-      const capa = L.geoJSON(geojson, {
+      capasReferencia[id] = L.geoJSON(geojson, {
         style: estilo,
         onEachFeature: (feature, capaIndividual) => {
           const etiqueta = feature.properties?.HABITATUE1 || feature.properties?.NAMEUNIT;
           if (etiqueta) capaIndividual.bindPopup(escaparHtml(etiqueta));
         },
       });
-      controlCapas.addOverlay(capa, nombre);
     } catch (error) {
-      console.error(`No se ha podido cargar la capa "${nombre}" (${archivo}):`, error);
+      console.error(`No se ha podido cargar la capa de referencia "${id}" (${archivo}):`, error);
     }
   }
 }
