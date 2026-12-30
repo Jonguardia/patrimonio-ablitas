@@ -36,8 +36,12 @@ y por qué se descartaron otras opciones.
 
 ## Estado
 
-- [x] Esquema de base de datos (`supabase/migrations/0001_esquema_inicial.sql`)
-- [x] Script de migración del `.gpkg` (`data/scripts/migrar_gpkg_a_supabase.sh`)
+- [x] Esquema de base de datos (`supabase/migrations/0001_esquema_inicial.sql`) — aplicado en Supabase
+- [x] Proyecto Supabase creado, PostGIS activado, Data API + RLS por defecto activadas
+- [x] Script de migración del `.gpkg` (`data/scripts/migrar.py`, recomendado en Windows; `migrar_gpkg_a_supabase.sh` para Mac/Linux)
+- [x] Yacimientos arqueológicos migrados (100 filas) y patrimonio religioso migrado (2 filas) — ver `data/sql/02_insertar_desde_stage.sql`
+- [ ] Patrimonio civil (4 bienes del Excel, uno sin coordenadas) — pendiente de cargar con `data/scripts/excel_a_supabase.py`
+- [ ] Patrimonio industrial, natural curado e hitos turísticos — pendiente de decidir alcance con Marta
 - [x] Script de carga desde Excel (`data/scripts/excel_a_supabase.py`)
 - [x] Keep-alive de Supabase (`.github/workflows/keepalive.yml`)
 - [ ] Visor de mapa (Leaflet + capas SITNA/IGN) — `web/src/mapa.js`
