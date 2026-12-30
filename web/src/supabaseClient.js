@@ -10,7 +10,7 @@
 // de datos: esas si son secretas de verdad.
 
 export const SUPABASE_URL = "https://bjrnqjsxyeqbgrjjqpur.supabase.co";
-export const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_ANON_KEY";
+export const SUPABASE_ANON_KEY = "sb_publishable_9To1eRceXx8F_FKxBzINuQ_JqR_jLKi";
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
