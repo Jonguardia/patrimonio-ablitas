@@ -11,8 +11,10 @@ const ESTILO_POR_CATEGORIA = {
 };
 
 let mapa;
-let capasPorCategoria = {}; // categoria -> L.layerGroup
-let todosLosRegistros = [];
+let capasPorCategoria = {}; // categoria -> L.layerGroup (anadido al mapa)
+let entradas = [];          // [{ registro, capa, nombreNormalizado }]
+let categoriaVisible = {};  // categoria -> bool
+let textoBusqueda = "";
 
 export function iniciarMapa() {
   mapa = L.map("mapa").setView([42.0, -1.65], 13); // centro aproximado de Ablitas
@@ -22,15 +24,16 @@ export function iniciarMapa() {
     attribution: "&copy; OpenStreetMap",
   });
 
-  const ortofotoIGN = L.tileLayer.wms("https://www.ign.es/wmts/pnoa-ma?", {
+  const ortofotoIGN = L.tileLayer.wms("https://www.ign.es/wms-inspire/pnoa-ma?", {
     layers: "OI.OrthoimageCoverage",
     format: "image/jpeg",
     transparent: false,
     attribution: "PNOA — Instituto Geográfico Nacional",
   });
 
+  // Grupo de capas de catastro de IDENA (parcelas rusticas, urbanas, viales...)
   const catastroIdena = L.tileLayer.wms("http://idena.navarra.es/ogc/wms", {
-    layers: "", // rellenar con el nombre exacto de la capa tras consultar el GetCapabilities de IDENA
+    layers: "IDENA:catastro",
     format: "image/png",
     transparent: true,
     attribution: "IDENA — Gobierno de Navarra",
@@ -39,9 +42,19 @@ export function iniciarMapa() {
   osm.addTo(mapa);
 
   L.control.layers(
-    { "Mapa (OpenStreetMap)": osm, "Ortofoto (PNOA/IGN)": ortofotoIGN },
-    {}
+    {
+      "Mapa (OpenStreetMap)": osm,
+      "Ortofoto (PNOA/IGN)": ortofotoIGN,
+    },
+    {
+      "Catastro (IDENA/SITNA)": catastroIdena,
+    }
   ).addTo(mapa);
+
+  for (const categoria of Object.keys(ESTILO_POR_CATEGORIA)) {
+    capasPorCategoria[categoria] = L.layerGroup().addTo(mapa);
+    categoriaVisible[categoria] = true;
+  }
 
   cargarDatos();
 }
@@ -55,14 +68,9 @@ async function cargarDatos() {
     return;
   }
 
-  todosLosRegistros = data;
   document.getElementById("estado-carga").textContent = `${data.length} elementos cargados.`;
 
-  // agrupar por categoria para poder mostrar/ocultar con los filtros
-  for (const categoria of Object.keys(ESTILO_POR_CATEGORIA)) {
-    capasPorCategoria[categoria] = L.layerGroup().addTo(mapa);
-  }
-
+  entradas = [];
   for (const registro of data) {
     if (!registro.geom) continue; // sin coordenadas (ej. Estandarte Gamazada)
     const estilo = ESTILO_POR_CATEGORIA[registro.categoria] || { color: "#000", radius: 6 };
@@ -79,11 +87,27 @@ async function cargarDatos() {
     });
 
     capa.bindPopup(fichaHtml(registro));
-    capa.addTo(capasPorCategoria[registro.categoria]);
+
+    entradas.push({
+      registro,
+      capa,
+      nombreNormalizado: normalizarTexto(registro.nombre || ""),
+    });
   }
+
+  aplicarFiltros();
+}
+
+function normalizarTexto(texto) {
+  return String(texto)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, ""); // quita acentos para que la busqueda sea mas tolerante
 }
 
 function fichaHtml(registro) {
+  const enlaceEditar = `formulario.html?categoria=${encodeURIComponent(registro.categoria)}&id=${registro.id}`;
+  const enlaceFicha = `ficha.html?categoria=${encodeURIComponent(registro.categoria)}&id=${registro.id}`;
   return `
     <div class="ficha-popup">
       <h3>${escaparHtml(registro.nombre)}</h3>
@@ -91,7 +115,11 @@ function fichaHtml(registro) {
       ${registro.clasificacion ? `<p><strong>Clasificación:</strong> ${escaparHtml(registro.clasificacion)}</p>` : ""}
       ${registro.grado_conservacion ? `<p><strong>Conservación:</strong> ${escaparHtml(registro.grado_conservacion)}</p>` : ""}
       ${registro.grado_proteccion ? `<p><strong>Protección:</strong> ${escaparHtml(registro.grado_proteccion)}</p>` : ""}
-      ${registro.descripcion ? `<p>${escaparHtml(registro.descripcion).slice(0, 300)}${registro.descripcion.length > 300 ? "…" : ""}</p>` : ""}
+      ${registro.descripcion ? `<p>${escaparHtml(registro.descripcion).slice(0, 220)}${registro.descripcion.length > 220 ? "…" : ""}</p>` : ""}
+      <div class="ficha-popup-botones">
+        <a href="${enlaceFicha}">Ver ficha</a>
+        <a href="${enlaceEditar}">Editar</a>
+      </div>
     </div>
   `;
 }
@@ -102,14 +130,39 @@ function escaparHtml(texto) {
   return div.innerHTML;
 }
 
-export function alternarCategoria(categoria, visible) {
-  const capa = capasPorCategoria[categoria];
-  if (!capa) return;
-  if (visible) {
-    mapa.addLayer(capa);
-  } else {
-    mapa.removeLayer(capa);
+// Recorre todas las entradas y decide, segun categoria visible + texto de
+// busqueda, si cada marcador va dentro de su layerGroup o no.
+function aplicarFiltros() {
+  for (const grupo of Object.values(capasPorCategoria)) {
+    grupo.clearLayers();
   }
+
+  let visibles = 0;
+  for (const entrada of entradas) {
+    const { registro, capa, nombreNormalizado } = entrada;
+    const categoriaOk = categoriaVisible[registro.categoria];
+    const textoOk = textoBusqueda === "" || nombreNormalizado.includes(textoBusqueda);
+    if (categoriaOk && textoOk) {
+      capa.addTo(capasPorCategoria[registro.categoria]);
+      visibles++;
+    }
+  }
+
+  const totalCargado = entradas.length;
+  document.getElementById("estado-carga").textContent =
+    textoBusqueda === "" && Object.values(categoriaVisible).every(Boolean)
+      ? `${totalCargado} elementos cargados.`
+      : `${visibles} de ${totalCargado} elementos visibles.`;
+}
+
+export function alternarCategoria(categoria, visible) {
+  categoriaVisible[categoria] = visible;
+  aplicarFiltros();
+}
+
+export function aplicarBusqueda(texto) {
+  textoBusqueda = normalizarTexto(texto || "");
+  aplicarFiltros();
 }
 
 export function categoriasDisponibles() {

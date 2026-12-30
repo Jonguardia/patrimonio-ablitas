@@ -64,6 +64,27 @@ body {
   border-radius: 6px;
   cursor: pointer;
 }
+.boton-cabecera {
+  margin-left: 1rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid white;
+  background: transparent;
+  color: white;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  display: inline-block;
+}
+.boton-cabecera:hover { background: rgba(255,255,255,0.15); }
+
+#buscador {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
 
 .contenido {
   display: flex;
@@ -82,3 +103,89 @@ body {
 
 .ficha-popup h3 { margin: 0 0 0.3rem 0; }
 .ficha-popup p { margin: 0.2rem 0; font-size: 0.85rem; }
+.ficha-popup-botones { margin-top: 0.5rem; display: flex; gap: 0.75rem; }
+.ficha-popup-botones a { font-size: 0.85rem; font-weight: 600; color: #1E88E5; }
+
+/* --- Formulario de alta/edicion y ficha --- */
+.pagina-formulario {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: #f2f0e9;
+  min-height: calc(100vh - 52px);
+}
+.tarjeta-formulario {
+  background: white;
+  padding: 1.5rem 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.campo { display: flex; flex-direction: column; gap: 0.3rem; }
+.campo label { font-weight: 600; font-size: 0.9rem; }
+.campo input[type="text"],
+.campo input[type="number"],
+.campo select,
+.campo textarea {
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+.campo-checkbox { display: flex; align-items: center; gap: 0.5rem; }
+#mapa-mini { height: 280px; border-radius: 8px; border: 1px solid #ccc; }
+.ayuda { font-size: 0.8rem; color: #666; margin: 0; }
+
+.botones-formulario { display: flex; gap: 1rem; margin-top: 0.5rem; }
+.botones-formulario button {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  color: white;
+  background: #8B4513;
+}
+.botones-formulario button:hover { background: #713a0f; }
+.boton-peligro { background: #b00020 !important; }
+.boton-peligro:hover { background: #7f0017 !important; }
+.mensaje-formulario { font-size: 0.9rem; color: #444; min-height: 1.2em; }
+
+/* --- Ficha individual --- */
+.tarjeta-ficha {
+  background: white;
+  padding: 1.5rem 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 640px;
+}
+.tarjeta-ficha dl { margin: 0; }
+.tarjeta-ficha dt { font-weight: 600; font-size: 0.85rem; color: #555; margin-top: 0.7rem; }
+.tarjeta-ficha dd { margin: 0.1rem 0 0 0; font-size: 0.95rem; }
+.cabecera-ficha { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.cabecera-ficha .acciones-ficha a,
+.cabecera-ficha .acciones-ficha button {
+  margin-left: 0.5rem;
+}
+
+/* --- Importar / exportar --- */
+.tarjeta-importar {
+  background: white;
+  padding: 1.5rem 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.tarjeta-importar h2 { margin-bottom: 0; }
+.tarjeta-importar p { margin: 0; color: #555; font-size: 0.9rem; }
+.progreso-importacion { font-size: 0.9rem; white-space: pre-wrap; }

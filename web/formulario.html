@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patrimonio Ablitas — Alta / edición</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <header class="barra-superior">
+    <h1 id="titulo-formulario">Nuevo elemento</h1>
+    <div>
+      <a class="boton-cabecera" href="index.html">← Volver al mapa</a>
+    </div>
+  </header>
+
+  <div class="pagina-formulario">
+    <form id="form-elemento" class="tarjeta-formulario">
+      <div class="campo">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" name="categoria"></select>
+      </div>
+
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre" required />
+      </div>
+
+      <div class="campo">
+        <label for="municipio">Municipio</label>
+        <input type="text" id="municipio" name="municipio" value="Ablitas" />
+      </div>
+
+      <div id="campos-especificos"></div>
+
+      <div class="campo">
+        <label>Ubicación (pulsa en el mapa para marcar el punto)</label>
+        <div id="mapa-mini"></div>
+        <p id="ayuda-coordenadas" class="ayuda">Sin coordenadas todavía.</p>
+        <input type="hidden" id="lat" />
+        <input type="hidden" id="lng" />
+      </div>
+
+      <div class="botones-formulario">
+        <button type="submit">Guardar</button>
+        <button type="button" id="btn-borrar" class="boton-peligro" hidden>Borrar elemento</button>
+      </div>
+      <p id="mensaje-formulario" class="mensaje-formulario"></p>
+    </form>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    import { exigirSesion } from "./src/auth.js";
+    import { iniciarFormulario } from "./src/formulario.js";
+
+    const sesion = await exigirSesion();
+    if (sesion) {
+      await iniciarFormulario();
+    }
+  </script>
+</body>
+</html>

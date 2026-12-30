@@ -12,12 +12,17 @@
     <h1>Patrimonio Cultural de Ablitas</h1>
     <div>
       <span id="estado-carga">Cargando…</span>
+      <a class="boton-cabecera" href="formulario.html">+ Nuevo elemento</a>
+      <a class="boton-cabecera" href="importar.html">Importar / Exportar</a>
       <button id="btn-logout">Salir</button>
     </div>
   </header>
 
   <div class="contenido">
     <aside class="panel-filtros">
+      <h2>Buscar</h2>
+      <input type="search" id="buscador" placeholder="Buscar por nombre…" />
+
       <h2>Filtros</h2>
       <div id="filtros"></div>
     </aside>
@@ -27,7 +32,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { exigirSesion, cerrarSesion } from "./src/auth.js";
-    import { iniciarMapa } from "./src/mapa.js";
+    import { iniciarMapa, aplicarBusqueda } from "./src/mapa.js";
     import { iniciarFiltros } from "./src/filtros.js";
 
     const sesion = await exigirSesion();
@@ -35,6 +40,12 @@
       iniciarMapa();
       iniciarFiltros();
       document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
+
+      let temporizador;
+      document.getElementById("buscador").addEventListener("input", (evento) => {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(() => aplicarBusqueda(evento.target.value), 150);
+      });
     }
   </script>
 </body>

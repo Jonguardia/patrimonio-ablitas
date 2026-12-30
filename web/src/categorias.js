@@ -1,0 +1,70 @@
+// Definicion compartida de categorias, nombres de tabla y campos del
+// formulario. Si se anade una columna nueva en el esquema SQL, hay que
+// reflejarla aqui tambien para que aparezca en el formulario.
+
+export const TABLA_POR_CATEGORIA = {
+  arqueologico: "patrimonio_arqueologico",
+  religioso: "patrimonio_religioso",
+  civil: "patrimonio_civil",
+  industrial: "patrimonio_industrial",
+  natural: "patrimonio_natural",
+  turistico: "hitos_turisticos",
+};
+
+export const ETIQUETA_POR_CATEGORIA = {
+  arqueologico: "Yacimiento arqueológico",
+  religioso: "Patrimonio religioso",
+  civil: "Patrimonio civil",
+  industrial: "Patrimonio industrial",
+  natural: "Patrimonio natural",
+  turistico: "Hito turístico",
+};
+
+// type: "text" | "textarea" | "number" | "checkbox"
+const CAMPOS_COMUNES_EDIFICADO = [
+  { key: "merindad", label: "Merindad", type: "text" },
+  { key: "clasificacion_cultural", label: "Clasificación cultural", type: "text" },
+  { key: "grado_conservacion", label: "Grado de conservación", type: "text" },
+  { key: "grado_proteccion", label: "Grado de protección", type: "text" },
+  { key: "tipo_suelo", label: "Tipo de suelo", type: "text" },
+  { key: "descripcion", label: "Descripción", type: "textarea" },
+  { key: "restauraciones", label: "Restauraciones", type: "textarea" },
+  { key: "observaciones", label: "Observaciones", type: "textarea" },
+];
+
+export const CAMPOS_POR_CATEGORIA = {
+  arqueologico: [
+    { key: "codigo_yacimiento", label: "Código de yacimiento", type: "text" },
+    { key: "merindad", label: "Merindad", type: "text" },
+    { key: "tipo_suelo", label: "Tipo de suelo", type: "text" },
+    { key: "extension_m2", label: "Extensión (m²)", type: "number" },
+    { key: "clasificacion_cultural", label: "Clasificación cultural", type: "text" },
+    { key: "tipologia", label: "Tipología", type: "text" },
+    { key: "grado_conservacion", label: "Grado de conservación", type: "text" },
+    { key: "sigla_documentacion", label: "Sigla de documentación", type: "text" },
+    { key: "descripcion", label: "Descripción", type: "textarea" },
+    { key: "observaciones", label: "Observaciones", type: "textarea" },
+  ],
+  religioso: CAMPOS_COMUNES_EDIFICADO,
+  civil: CAMPOS_COMUNES_EDIFICADO,
+  industrial: CAMPOS_COMUNES_EDIFICADO,
+  natural: [
+    { key: "clasificacion_natural", label: "Clasificación natural", type: "text" },
+    { key: "grado_proteccion", label: "Grado de protección", type: "text" },
+    { key: "descripcion", label: "Descripción", type: "textarea" },
+    { key: "observaciones", label: "Observaciones", type: "textarea" },
+  ],
+  turistico: [
+    { key: "tipo", label: "Tipo (ruta, mirador, villa visitable…)", type: "text" },
+    { key: "descripcion", label: "Descripción", type: "textarea" },
+    { key: "observaciones", label: "Observaciones", type: "textarea" },
+    { key: "visitable", label: "Visitable", type: "checkbox" },
+  ],
+};
+
+// Campos comunes a TODAS las categorias, que van siempre al principio
+// del formulario (antes de los campos especificos de CAMPOS_POR_CATEGORIA).
+export const CAMPOS_INICIALES = [
+  { key: "nombre", label: "Nombre", type: "text", requerido: true },
+  { key: "municipio", label: "Municipio", type: "text" },
+];

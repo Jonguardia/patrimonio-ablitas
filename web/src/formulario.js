@@ -1,0 +1,203 @@
+import { supabase } from "./supabaseClient.js";
+import {
+  TABLA_POR_CATEGORIA,
+  ETIQUETA_POR_CATEGORIA,
+  CAMPOS_POR_CATEGORIA,
+  CAMPOS_INICIALES,
+} from "./categorias.js";
+
+const parametros = new URLSearchParams(window.location.search);
+const categoriaInicial = parametros.get("categoria") || "arqueologico";
+const idEdicion = parametros.get("id") ? Number(parametros.get("id")) : null;
+
+let mapaMini;
+let marcador = null;
+
+export async function iniciarFormulario() {
+  const selectCategoria = document.getElementById("categoria");
+  for (const [valor, etiqueta] of Object.entries(ETIQUETA_POR_CATEGORIA)) {
+    const opcion = document.createElement("option");
+    opcion.value = valor;
+    opcion.textContent = etiqueta;
+    selectCategoria.appendChild(opcion);
+  }
+  selectCategoria.value = categoriaInicial;
+
+  iniciarMiniMapa();
+  renderizarCampos(categoriaInicial);
+
+  if (idEdicion) {
+    document.getElementById("titulo-formulario").textContent = "Editar elemento";
+    document.getElementById("btn-borrar").hidden = false;
+    selectCategoria.disabled = true; // no se puede cambiar de tabla al editar
+    await cargarElementoExistente(categoriaInicial, idEdicion);
+  }
+
+  selectCategoria.addEventListener("change", (evento) => {
+    renderizarCampos(evento.target.value);
+  });
+
+  document.getElementById("form-elemento").addEventListener("submit", guardar);
+  document.getElementById("btn-borrar").addEventListener("click", borrar);
+}
+
+function iniciarMiniMapa() {
+  mapaMini = L.map("mapa-mini").setView([42.0, -1.65], 14);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap",
+  }).addTo(mapaMini);
+
+  mapaMini.on("click", (evento) => {
+    colocarMarcador(evento.latlng.lat, evento.latlng.lng);
+  });
+}
+
+function colocarMarcador(lat, lng) {
+  if (marcador) mapaMini.removeLayer(marcador);
+  marcador = L.marker([lat, lng]).addTo(mapaMini);
+  document.getElementById("lat").value = lat.toFixed(6);
+  document.getElementById("lng").value = lng.toFixed(6);
+  document.getElementById("ayuda-coordenadas").textContent =
+    `Coordenadas elegidas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+}
+
+function renderizarCampos(categoria) {
+  const contenedor = document.getElementById("campos-especificos");
+  contenedor.innerHTML = "";
+
+  for (const campo of CAMPOS_POR_CATEGORIA[categoria] || []) {
+    contenedor.appendChild(crearCampo(campo));
+  }
+}
+
+function crearCampo(campo) {
+  const envoltorio = document.createElement("div");
+  envoltorio.className = "campo";
+
+  const etiqueta = document.createElement("label");
+  etiqueta.textContent = campo.label;
+  etiqueta.setAttribute("for", `campo-${campo.key}`);
+
+  let control;
+  if (campo.type === "textarea") {
+    control = document.createElement("textarea");
+    control.rows = 3;
+  } else if (campo.type === "checkbox") {
+    control = document.createElement("input");
+    control.type = "checkbox";
+  } else if (campo.type === "number") {
+    control = document.createElement("input");
+    control.type = "number";
+    control.step = "any";
+  } else {
+    control = document.createElement("input");
+    control.type = "text";
+  }
+  control.id = `campo-${campo.key}`;
+  control.name = campo.key;
+  if (campo.requerido) control.required = true;
+
+  if (campo.type === "checkbox") {
+    const envoltorioCheckbox = document.createElement("div");
+    envoltorioCheckbox.className = "campo-checkbox";
+    envoltorioCheckbox.appendChild(control);
+    envoltorioCheckbox.appendChild(etiqueta);
+    return envoltorioCheckbox;
+  }
+
+  envoltorio.appendChild(etiqueta);
+  envoltorio.appendChild(control);
+  return envoltorio;
+}
+
+async function cargarElementoExistente(categoria, id) {
+  const { data, error } = await supabase.rpc("obtener_elemento", {
+    p_categoria: categoria,
+    p_id: id,
+  });
+
+  if (error || !data) {
+    console.error("Error cargando elemento:", error);
+    document.getElementById("mensaje-formulario").textContent =
+      "No se ha podido cargar el elemento a editar.";
+    return;
+  }
+
+  rellenarCampo("nombre", data.nombre);
+  rellenarCampo("municipio", data.municipio);
+  for (const campo of CAMPOS_POR_CATEGORIA[categoria] || []) {
+    rellenarCampo(campo.key, data[campo.key], campo.type);
+  }
+
+  if (data.lat != null && data.lng != null) {
+    mapaMini.setView([data.lat, data.lng], 16);
+    colocarMarcador(data.lat, data.lng);
+  }
+}
+
+function rellenarCampo(key, valor, tipo) {
+  const control = document.getElementById(`campo-${key}`) || document.getElementById(key);
+  if (!control || valor == null) return;
+  if (tipo === "checkbox") {
+    control.checked = Boolean(valor);
+  } else {
+    control.value = valor;
+  }
+}
+
+async function guardar(evento) {
+  evento.preventDefault();
+  const mensaje = document.getElementById("mensaje-formulario");
+  mensaje.textContent = "Guardando…";
+
+  const categoria = document.getElementById("categoria").value;
+  const formulario = document.getElementById("form-elemento");
+  const datos = {};
+
+  datos.nombre = formulario.nombre.value.trim();
+  datos.municipio = formulario.municipio.value.trim();
+
+  for (const campo of CAMPOS_POR_CATEGORIA[categoria] || []) {
+    const control = document.getElementById(`campo-${campo.key}`);
+    if (!control) continue;
+    datos[campo.key] = campo.type === "checkbox" ? String(control.checked) : control.value;
+  }
+
+  const lat = document.getElementById("lat").value;
+  const lng = document.getElementById("lng").value;
+
+  const { data: nuevoId, error } = await supabase.rpc("guardar_elemento", {
+    p_categoria: categoria,
+    p_id: idEdicion,
+    p_lat: lat === "" ? null : Number(lat),
+    p_lng: lng === "" ? null : Number(lng),
+    p_datos: datos,
+  });
+
+  if (error) {
+    console.error("Error guardando:", error);
+    mensaje.textContent = "Error al guardar: " + error.message;
+    return;
+  }
+
+  mensaje.textContent = "Guardado correctamente.";
+  setTimeout(() => {
+    window.location.href = `ficha.html?categoria=${categoria}&id=${nuevoId}`;
+  }, 600);
+}
+
+async function borrar() {
+  if (!idEdicion) return;
+  const categoria = document.getElementById("categoria").value;
+  const tabla = TABLA_POR_CATEGORIA[categoria];
+
+  if (!confirm("¿Seguro que quieres borrar este elemento? No se puede deshacer.")) return;
+
+  const { error } = await supabase.from(tabla).delete().eq("id", idEdicion);
+  if (error) {
+    console.error("Error borrando:", error);
+    document.getElementById("mensaje-formulario").textContent = "Error al borrar: " + error.message;
+    return;
+  }
+  window.location.href = "index.html";
+}
