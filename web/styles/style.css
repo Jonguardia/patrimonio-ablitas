@@ -163,6 +163,19 @@ body {
   font-family: inherit;
 }
 .campo-checkbox { display: flex; align-items: center; gap: 0.5rem; }
+.campo-multiselect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  padding: 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+.campo-multiselect .filtro-item { margin-bottom: 0; }
+.campo:has(.sufijo-porcentaje) { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.campo:has(.sufijo-porcentaje) label { width: 100%; }
+.campo:has(.sufijo-porcentaje) input { width: 6rem; }
+.sufijo-porcentaje { font-weight: 600; color: #555; }
 #mapa-mini { height: 280px; border-radius: 8px; border: 1px solid #ccc; }
 .ayuda { font-size: 0.8rem; color: #666; margin: 0; }
 

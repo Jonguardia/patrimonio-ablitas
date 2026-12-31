@@ -93,6 +93,29 @@ function crearCampo(campo) {
   etiqueta.textContent = campo.label;
   etiqueta.setAttribute("for", `campo-${campo.key}`);
 
+  // Varias casillas (una por opcion), para campos donde se puede elegir
+  // mas de un valor a la vez (ej. un yacimiento de Bronce y Hierro).
+  // El valor se guarda como texto uniendo las opciones marcadas con
+  // "-", igual que ya se escriben estos campos en la base de datos.
+  if (campo.type === "multiselect") {
+    const contenedor = document.createElement("div");
+    contenedor.className = "campo-multiselect";
+    contenedor.id = `campo-${campo.key}`;
+    for (const opcion of campo.opciones) {
+      const etiquetaOpcion = document.createElement("label");
+      etiquetaOpcion.className = "filtro-item";
+      const casilla = document.createElement("input");
+      casilla.type = "checkbox";
+      casilla.value = opcion;
+      etiquetaOpcion.appendChild(casilla);
+      etiquetaOpcion.append(" " + opcion);
+      contenedor.appendChild(etiquetaOpcion);
+    }
+    envoltorio.appendChild(etiqueta);
+    envoltorio.appendChild(contenedor);
+    return envoltorio;
+  }
+
   let control;
   if (campo.type === "textarea") {
     control = document.createElement("textarea");
@@ -104,6 +127,24 @@ function crearCampo(campo) {
     control = document.createElement("input");
     control.type = "number";
     control.step = "any";
+  } else if (campo.type === "percent") {
+    control = document.createElement("input");
+    control.type = "number";
+    control.min = "0";
+    control.max = "100";
+    control.step = "5";
+  } else if (campo.type === "select") {
+    control = document.createElement("select");
+    const vacia = document.createElement("option");
+    vacia.value = "";
+    vacia.textContent = "— Selecciona —";
+    control.appendChild(vacia);
+    for (const opcion of campo.opciones) {
+      const el = document.createElement("option");
+      el.value = opcion;
+      el.textContent = opcion;
+      control.appendChild(el);
+    }
   } else {
     control = document.createElement("input");
     control.type = "text";
@@ -122,6 +163,12 @@ function crearCampo(campo) {
 
   envoltorio.appendChild(etiqueta);
   envoltorio.appendChild(control);
+  if (campo.type === "percent") {
+    const sufijo = document.createElement("span");
+    sufijo.className = "sufijo-porcentaje";
+    sufijo.textContent = "%";
+    envoltorio.appendChild(sufijo);
+  }
   return envoltorio;
 }
 
@@ -155,6 +202,21 @@ function rellenarCampo(key, valor, tipo) {
   if (!control || valor == null) return;
   if (tipo === "checkbox") {
     control.checked = Boolean(valor);
+  } else if (tipo === "multiselect") {
+    // control es el div contenedor de casillas; marcamos las que
+    // coincidan con alguno de los valores guardados (separados por "-").
+    const valores = String(valor)
+      .split("-")
+      .map((v) => v.trim())
+      .filter(Boolean);
+    for (const casilla of control.querySelectorAll('input[type="checkbox"]')) {
+      casilla.checked = valores.includes(casilla.value);
+    }
+  } else if (tipo === "percent") {
+    // Nos quedamos solo con los digitos, por si el valor antiguo era
+    // texto libre (ej. "Bueno") y no un numero.
+    const numero = String(valor).replace(/[^\d]/g, "");
+    control.value = numero;
   } else {
     control.value = valor;
   }
@@ -175,7 +237,18 @@ async function guardar(evento) {
   for (const campo of CAMPOS_POR_CATEGORIA[categoria] || []) {
     const control = document.getElementById(`campo-${campo.key}`);
     if (!control) continue;
-    datos[campo.key] = campo.type === "checkbox" ? String(control.checked) : control.value;
+    if (campo.type === "checkbox") {
+      datos[campo.key] = String(control.checked);
+    } else if (campo.type === "multiselect") {
+      const marcadas = Array.from(control.querySelectorAll('input[type="checkbox"]:checked')).map(
+        (casilla) => casilla.value
+      );
+      datos[campo.key] = marcadas.join("-");
+    } else if (campo.type === "percent") {
+      datos[campo.key] = control.value === "" ? "" : `${control.value} %`;
+    } else {
+      datos[campo.key] = control.value;
+    }
   }
 
   const lat = document.getElementById("lat").value;

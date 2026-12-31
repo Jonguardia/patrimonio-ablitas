@@ -29,12 +29,31 @@ export const ETIQUETA_POR_CATEGORIA = {
   equipamiento: "Equipamiento municipal",
 };
 
-// type: "text" | "textarea" | "number" | "checkbox"
+// type: "text" | "textarea" | "number" | "checkbox" | "select" | "multiselect" | "percent"
 // La merindad no se pide en el formulario: en Ablitas siempre es
 // "Tudela" (asi lo guarda la base de datos por defecto).
+
+// Periodos/culturas que aparecen en "clasificacion_cultural" de los
+// yacimientos arqueologicos (confirmados por Marta/QGIS: son los mismos
+// terminos que agrupan las capas "Edad Media y posterior", "Hierro",
+// "Bronce", etc. del proyecto QGIS). Un yacimiento puede tener varios a
+// la vez (ej. "Bronce-Hierro"), por eso es de seleccion multiple.
+export const TERMINOS_CLASIFICACION_ARQUEOLOGICA = [
+  "Paleolítico",
+  "Neolítico",
+  "Eneolítico",
+  "Bronce",
+  "Hierro",
+  "Romano",
+  "Tardoantiguo",
+  "Edad Media",
+  "Moderno",
+  "Contemporáneo",
+];
+
 const CAMPOS_COMUNES_EDIFICADO = [
   { key: "clasificacion_cultural", label: "Clasificación cultural", type: "text" },
-  { key: "grado_conservacion", label: "Grado de conservación", type: "text" },
+  { key: "grado_conservacion", label: "Grado de conservación", type: "percent" },
   { key: "grado_proteccion", label: "Grado de protección", type: "text" },
   { key: "tipo_suelo", label: "Tipo de suelo", type: "text" },
   { key: "descripcion", label: "Descripción", type: "textarea" },
@@ -47,9 +66,14 @@ export const CAMPOS_POR_CATEGORIA = {
     { key: "codigo_yacimiento", label: "Código de yacimiento", type: "text" },
     { key: "tipo_suelo", label: "Tipo de suelo", type: "text" },
     { key: "extension_m2", label: "Extensión (m²)", type: "number" },
-    { key: "clasificacion_cultural", label: "Clasificación cultural", type: "text" },
+    {
+      key: "clasificacion_cultural",
+      label: "Clasificación cultural",
+      type: "multiselect",
+      opciones: TERMINOS_CLASIFICACION_ARQUEOLOGICA,
+    },
     { key: "tipologia", label: "Tipología", type: "text" },
-    { key: "grado_conservacion", label: "Grado de conservación", type: "text" },
+    { key: "grado_conservacion", label: "Grado de conservación", type: "percent" },
     { key: "sigla_documentacion", label: "Sigla de documentación", type: "text" },
     { key: "descripcion", label: "Descripción", type: "textarea" },
     { key: "observaciones", label: "Observaciones", type: "textarea" },
