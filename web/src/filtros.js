@@ -104,7 +104,7 @@ export function iniciarCapasReferencia() {
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = false;
+    checkbox.checked = capa.activaPorDefecto ?? false;
     checkbox.addEventListener("change", () => alternarCapaReferencia(capa.id, checkbox.checked));
 
     etiqueta.appendChild(checkbox);

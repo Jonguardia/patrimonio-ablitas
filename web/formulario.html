@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Patrimonio Ablitas — Alta / edición</title>
+<link rel="icon" type="image/png" href="favicon.png" />
+<link rel="icon" href="favicon.ico" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="stylesheet" href="styles/style.css" />
 </head>
@@ -18,8 +20,9 @@
   <div class="pagina-formulario">
     <form id="form-elemento" class="tarjeta-formulario">
       <div class="campo">
-        <label for="categoria">Categoría</label>
-        <select id="categoria" name="categoria"></select>
+        <label for="categoria"><strong>¿Qué tipo de elemento es?</strong></label>
+        <select id="categoria" name="categoria" required></select>
+        <p class="ayuda">Elige primero el tipo: los campos de abajo cambian según si es un yacimiento arqueológico, patrimonio religioso o patrimonio civil.</p>
       </div>
 
       <div class="campo">

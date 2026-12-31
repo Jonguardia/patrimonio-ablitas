@@ -30,8 +30,9 @@ export const ETIQUETA_POR_CATEGORIA = {
 };
 
 // type: "text" | "textarea" | "number" | "checkbox"
+// La merindad no se pide en el formulario: en Ablitas siempre es
+// "Tudela" (asi lo guarda la base de datos por defecto).
 const CAMPOS_COMUNES_EDIFICADO = [
-  { key: "merindad", label: "Merindad", type: "text" },
   { key: "clasificacion_cultural", label: "Clasificación cultural", type: "text" },
   { key: "grado_conservacion", label: "Grado de conservación", type: "text" },
   { key: "grado_proteccion", label: "Grado de protección", type: "text" },
@@ -44,7 +45,6 @@ const CAMPOS_COMUNES_EDIFICADO = [
 export const CAMPOS_POR_CATEGORIA = {
   arqueologico: [
     { key: "codigo_yacimiento", label: "Código de yacimiento", type: "text" },
-    { key: "merindad", label: "Merindad", type: "text" },
     { key: "tipo_suelo", label: "Tipo de suelo", type: "text" },
     { key: "extension_m2", label: "Extensión (m²)", type: "number" },
     { key: "clasificacion_cultural", label: "Clasificación cultural", type: "text" },

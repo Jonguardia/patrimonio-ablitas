@@ -7,24 +7,39 @@ import {
 } from "./categorias.js";
 
 const parametros = new URLSearchParams(window.location.search);
-const categoriaInicial = parametros.get("categoria") || "arqueologico";
 const idEdicion = parametros.get("id") ? Number(parametros.get("id")) : null;
+// Si se abre "Nuevo elemento" sin venir de ningun sitio concreto, no se
+// asume ninguna categoria por defecto: el empleado tiene que elegirla
+// expresamente para no crear, por ejemplo, un yacimiento arqueologico
+// sin querer cuando en realidad era patrimonio civil.
+const categoriaInicial = parametros.get("categoria") || (idEdicion ? "arqueologico" : null);
 
 let mapaMini;
 let marcador = null;
 
 export async function iniciarFormulario() {
   const selectCategoria = document.getElementById("categoria");
+  if (!categoriaInicial) {
+    const vacia = document.createElement("option");
+    vacia.value = "";
+    vacia.textContent = "— Elige un tipo —";
+    vacia.disabled = true;
+    vacia.selected = true;
+    selectCategoria.appendChild(vacia);
+  }
   for (const valor of CATEGORIAS_VISIBLES) {
     const opcion = document.createElement("option");
     opcion.value = valor;
     opcion.textContent = ETIQUETA_POR_CATEGORIA[valor];
     selectCategoria.appendChild(opcion);
   }
-  selectCategoria.value = categoriaInicial;
 
   iniciarMiniMapa();
-  renderizarCampos(categoriaInicial);
+
+  if (categoriaInicial) {
+    selectCategoria.value = categoriaInicial;
+    renderizarCampos(categoriaInicial);
+  }
 
   if (idEdicion) {
     document.getElementById("titulo-formulario").textContent = "Editar elemento";

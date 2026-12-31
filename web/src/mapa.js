@@ -27,9 +27,9 @@ const capasReferencia = {}; // id -> L.layer (catastro, limite municipal, habita
 // la columna izquierda, en el mismo orden en que deben aparecer.
 export const CAPAS_REFERENCIA_DEFS = [
   { id: "catastro", etiqueta: "Catastro (IDENA/SITNA)" },
-  { id: "limite_municipal", etiqueta: "Límite municipal" },
-  { id: "habitats_prioritarios", etiqueta: "Hábitats prioritarios" },
-  { id: "habitats_interes", etiqueta: "Hábitats de interés" },
+  { id: "limite_municipal", etiqueta: "Límite municipal", activaPorDefecto: true },
+  { id: "habitats_prioritarios", etiqueta: "Hábitats prioritarios", activaPorDefecto: true },
+  { id: "habitats_interes", etiqueta: "Hábitats de interés", activaPorDefecto: true },
 ];
 
 // Grupos de periodo arqueologico, calcados de las capas del proyecto
@@ -73,6 +73,12 @@ export async function iniciarMapa() {
   capaBaseActual = capaBaseOsm;
   capaBaseActual.addTo(mapa);
 
+  // Pane propio, por encima del de las capas de referencia (limite
+  // municipal, habitats...), para que los elementos de patrimonio
+  // siempre se vean encima aunque esas capas se activen despues.
+  mapa.createPane("capaElementos");
+  mapa.getPane("capaElementos").style.zIndex = 650;
+
   // Grupo de capas de catastro de IDENA (parcelas rusticas, urbanas, viales...)
   capasReferencia.catastro = L.tileLayer.wms("http://idena.navarra.es/ogc/wms", {
     layers: "IDENA:catastro",
@@ -87,6 +93,15 @@ export async function iniciarMapa() {
   }
 
   await Promise.all([cargarDatos(), cargarCapasReferencia()]);
+
+  // Al abrir la pagina por primera vez, Leaflet a veces calcula el
+  // tamano del mapa antes de que el layout (CSS flex) termine de
+  // asentarse, y el mapa queda descentrado/cortado hasta que se
+  // redimensiona la ventana. Forzamos un recalculo poco despues de
+  // cargar para evitarlo.
+  requestAnimationFrame(() => mapa.invalidateSize());
+  setTimeout(() => mapa.invalidateSize(), 300);
+  window.addEventListener("load", () => mapa.invalidateSize());
 }
 
 // Cambia la capa base (fondo del mapa): "osm" o "ortofoto".
@@ -109,28 +124,32 @@ export function alternarCapaReferencia(id, visible) {
 
 // Capas de referencia tomadas del proyecto QGIS (exportadas a GeoJSON):
 // limite municipal, habitats prioritarios y habitats de interes. Se
-// cargan como ficheros estaticos (web/data/*.geojson), apagadas por
-// defecto para no saturar el mapa a quien no las necesite.
+// cargan como ficheros estaticos (web/data/*.geojson). El limite y los
+// habitats se muestran activados nada mas abrir la pagina (asi se ve
+// de entrada el contexto del termino municipal, igual que en QGIS).
 async function cargarCapasReferencia() {
   const definiciones = [
     {
       id: "limite_municipal",
       archivo: "data/limite_municipal.geojson",
       estilo: { color: "#B71C1C", weight: 3, fill: false },
+      activaPorDefecto: true,
     },
     {
       id: "habitats_prioritarios",
       archivo: "data/habitats_prioritarios.geojson",
       estilo: { color: "#1B5E20", weight: 1, fillColor: "#2E7D32", fillOpacity: 0.35 },
+      activaPorDefecto: true,
     },
     {
       id: "habitats_interes",
       archivo: "data/habitats_interes.geojson",
       estilo: { color: "#01579B", weight: 1, fillColor: "#0288D1", fillOpacity: 0.25 },
+      activaPorDefecto: true,
     },
   ];
 
-  for (const { id, archivo, estilo } of definiciones) {
+  for (const { id, archivo, estilo, activaPorDefecto } of definiciones) {
     try {
       const respuesta = await fetch(archivo);
       if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
@@ -142,6 +161,7 @@ async function cargarCapasReferencia() {
           if (etiqueta) capaIndividual.bindPopup(escaparHtml(etiqueta));
         },
       });
+      if (activaPorDefecto) capasReferencia[id].addTo(mapa);
     } catch (error) {
       console.error(`No se ha podido cargar la capa de referencia "${id}" (${archivo}):`, error);
     }
@@ -167,12 +187,13 @@ async function cargarDatos() {
     const capa = L.geoJSON(registro.geom, {
       pointToLayer: (_, latlng) =>
         L.circleMarker(latlng, {
+          pane: "capaElementos",
           radius: estilo.radius,
           color: estilo.color,
           fillColor: estilo.color,
           fillOpacity: 0.8,
         }),
-      style: { color: estilo.color, weight: 2, fillOpacity: 0.3 },
+      style: { pane: "capaElementos", color: estilo.color, weight: 2, fillOpacity: 0.3 },
     });
 
     capa.bindPopup(fichaHtml(registro));
