@@ -83,6 +83,27 @@ function renderizarCampos(categoria) {
   for (const campo of CAMPOS_POR_CATEGORIA[categoria] || []) {
     contenedor.appendChild(crearCampo(campo));
   }
+
+  // Para un yacimiento nuevo, sugerimos la siguiente sigla libre
+  // (mismo estilo que ya usa la base de datos: ABL + 4 digitos), para
+  // que el empleado no tenga que inventarla ni mirar la tabla.
+  if (categoria === "arqueologico" && !idEdicion) {
+    sugerirSiglaDocumentacion();
+  }
+}
+
+async function sugerirSiglaDocumentacion() {
+  const campo = document.getElementById("campo-sigla_documentacion");
+  if (!campo) return;
+  const { data, error } = await supabase.from("patrimonio_arqueologico").select("sigla_documentacion");
+  if (error || !data) return;
+
+  let maximo = 0;
+  for (const fila of data) {
+    const coincidencia = /(\d+)\s*$/.exec(fila.sigla_documentacion || "");
+    if (coincidencia) maximo = Math.max(maximo, Number(coincidencia[1]));
+  }
+  campo.value = `ABL${String(maximo + 1).padStart(4, "0")}`;
 }
 
 function crearCampo(campo) {
@@ -213,13 +234,36 @@ function rellenarCampo(key, valor, tipo) {
       casilla.checked = valores.includes(casilla.value);
     }
   } else if (tipo === "percent") {
-    // Nos quedamos solo con los digitos, por si el valor antiguo era
-    // texto libre (ej. "Bueno") y no un numero.
-    const numero = String(valor).replace(/[^\d]/g, "");
-    control.value = numero;
+    control.value = convertirAPorcentaje(valor);
+  } else if (tipo === "select") {
+    // Los datos antiguos a veces no coinciden en mayusculas/acentos con
+    // la opcion del desplegable (ej. "urbano" guardado vs "Urbano" en
+    // la lista); buscamos la opcion equivalente antes de rendirnos.
+    const normalizado = normalizarParaComparar(valor);
+    const opcion = Array.from(control.options).find((o) => normalizarParaComparar(o.value) === normalizado);
+    control.value = opcion ? opcion.value : valor;
   } else {
     control.value = valor;
   }
+}
+
+function normalizarParaComparar(texto) {
+  return String(texto)
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+// El grado de conservacion se guardaba antes como una fraccion de 0 a 1
+// (0.0 a 1.0, formato del Excel/QGIS original). Si el valor existente
+// viene asi, lo pasamos a porcentaje; si ya es un numero normal (o
+// viene con "%"), simplemente se queda igual.
+function convertirAPorcentaje(valor) {
+  const numero = parseFloat(String(valor).replace(",", "."));
+  if (Number.isNaN(numero)) return "";
+  if (numero >= 0 && numero <= 1) return String(Math.round(numero * 100));
+  return String(Math.round(numero));
 }
 
 async function guardar(evento) {

@@ -102,6 +102,16 @@ export async function iniciarMapa() {
   requestAnimationFrame(() => mapa.invalidateSize());
   setTimeout(() => mapa.invalidateSize(), 300);
   window.addEventListener("load", () => mapa.invalidateSize());
+
+  // Encuadre inicial: todo el termino municipal visible (como en la
+  // captura de referencia), no solo el nucleo urbano. Si por lo que sea
+  // no se ha podido cargar el limite municipal, se queda la vista fija
+  // de respaldo del setView de arriba.
+  if (capasReferencia.limite_municipal) {
+    setTimeout(() => {
+      mapa.fitBounds(capasReferencia.limite_municipal.getBounds(), { padding: [20, 20] });
+    }, 320);
+  }
 }
 
 // Cambia la capa base (fondo del mapa): "osm" o "ortofoto".

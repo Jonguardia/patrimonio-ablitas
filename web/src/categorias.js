@@ -39,7 +39,7 @@ export const ETIQUETA_POR_CATEGORIA = {
 // "Bronce", etc. del proyecto QGIS). Un yacimiento puede tener varios a
 // la vez (ej. "Bronce-Hierro"), por eso es de seleccion multiple.
 export const TERMINOS_CLASIFICACION_ARQUEOLOGICA = [
-  "Paleolítico",
+  "Paleolítico Medio",
   "Neolítico",
   "Eneolítico",
   "Bronce",
@@ -51,11 +51,35 @@ export const TERMINOS_CLASIFICACION_ARQUEOLOGICA = [
   "Contemporáneo",
 ];
 
+// Tipo de suelo: revisados los datos reales (yacimientos, religioso y
+// civil), solo existen estos dos valores en todo Ablitas.
+export const TIPOS_DE_SUELO = ["Rústico", "Urbano"];
+
+// Tipologias reales de los yacimientos arqueologicos de Ablitas, tal
+// cual estan en la tabla de Marta (una sola por yacimiento).
+export const TIPOLOGIAS_ARQUEOLOGICAS = [
+  "Aire Libre",
+  "Núcleo de Población",
+  "Núcleo de Población- MONASTERIO-IGLESIA",
+  "Villa-Caserío",
+  "Villa-Caserío-transformación-HORNO",
+  "Necrópolis",
+  "Explotación-TEJERÍA",
+  "Explotación-HORNO DE CAL",
+  "Transformación-TALLER DE SÍLEX",
+];
+
+// clasificacion_cultural y grado_proteccion de patrimonio religioso y
+// civil se dejan en texto libre a proposito: al revisar el Excel real
+// son frases descriptivas ("Origen renacentista, la mayor parte del
+// organo es de 1805"; "IPV, Inventario Arquitectonico, 1982,
+// L96601E03"), no una lista cerrada de categorias, asi que convertirlas
+// en desplegable perderia informacion real.
 const CAMPOS_COMUNES_EDIFICADO = [
   { key: "clasificacion_cultural", label: "Clasificación cultural", type: "text" },
   { key: "grado_conservacion", label: "Grado de conservación", type: "percent" },
   { key: "grado_proteccion", label: "Grado de protección", type: "text" },
-  { key: "tipo_suelo", label: "Tipo de suelo", type: "text" },
+  { key: "tipo_suelo", label: "Tipo de suelo", type: "select", opciones: TIPOS_DE_SUELO },
   { key: "descripcion", label: "Descripción", type: "textarea" },
   { key: "restauraciones", label: "Restauraciones", type: "textarea" },
   { key: "observaciones", label: "Observaciones", type: "textarea" },
@@ -64,7 +88,7 @@ const CAMPOS_COMUNES_EDIFICADO = [
 export const CAMPOS_POR_CATEGORIA = {
   arqueologico: [
     { key: "codigo_yacimiento", label: "Código de yacimiento", type: "text" },
-    { key: "tipo_suelo", label: "Tipo de suelo", type: "text" },
+    { key: "tipo_suelo", label: "Tipo de suelo", type: "select", opciones: TIPOS_DE_SUELO },
     { key: "extension_m2", label: "Extensión (m²)", type: "number" },
     {
       key: "clasificacion_cultural",
@@ -72,7 +96,7 @@ export const CAMPOS_POR_CATEGORIA = {
       type: "multiselect",
       opciones: TERMINOS_CLASIFICACION_ARQUEOLOGICA,
     },
-    { key: "tipologia", label: "Tipología", type: "text" },
+    { key: "tipologia", label: "Tipología", type: "select", opciones: TIPOLOGIAS_ARQUEOLOGICAS },
     { key: "grado_conservacion", label: "Grado de conservación", type: "percent" },
     { key: "sigla_documentacion", label: "Sigla de documentación", type: "text" },
     { key: "descripcion", label: "Descripción", type: "textarea" },
