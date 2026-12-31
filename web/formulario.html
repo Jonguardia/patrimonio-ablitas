@@ -35,14 +35,23 @@
         <input type="text" id="municipio" name="municipio" value="Ablitas" />
       </div>
 
+      <div class="campo">
+        <label for="merindad">Merindad</label>
+        <input type="text" id="merindad" name="merindad" value="Tudela" />
+      </div>
+
       <div id="campos-especificos"></div>
 
       <div class="campo">
-        <label>Ubicación (pulsa en el mapa para marcar el punto)</label>
+        <label>Ubicación (pulsa en el mapa o escribe las coordenadas)</label>
         <div id="mapa-mini"></div>
         <p id="ayuda-coordenadas" class="ayuda">Sin coordenadas todavía.</p>
-        <input type="hidden" id="lat" />
-        <input type="hidden" id="lng" />
+        <div class="campo-coordenadas">
+          <label for="lat">Latitud</label>
+          <input type="number" id="lat" step="any" placeholder="42.012345" />
+          <label for="lng">Longitud</label>
+          <input type="number" id="lng" step="any" placeholder="-1.666666" />
+        </div>
       </div>
 
       <div class="botones-formulario">

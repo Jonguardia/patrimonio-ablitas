@@ -65,6 +65,21 @@ function iniciarMiniMapa() {
   mapaMini.on("click", (evento) => {
     colocarMarcador(evento.latlng.lat, evento.latlng.lng);
   });
+
+  // Tambien se puede escribir la latitud/longitud a mano (mas facil
+  // para quien ya tiene las coordenadas, sin tener que buscar el punto
+  // exacto en el mapa). Al escribir las dos, el marcador se mueve solo.
+  const campoLat = document.getElementById("lat");
+  const campoLng = document.getElementById("lng");
+  const sincronizarDesdeCampos = () => {
+    const lat = parseFloat(campoLat.value);
+    const lng = parseFloat(campoLng.value);
+    if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+    colocarMarcador(lat, lng);
+    mapaMini.setView([lat, lng], 16);
+  };
+  campoLat.addEventListener("change", sincronizarDesdeCampos);
+  campoLng.addEventListener("change", sincronizarDesdeCampos);
 }
 
 function colocarMarcador(lat, lng) {
@@ -93,8 +108,9 @@ function renderizarCampos(categoria) {
 }
 
 async function sugerirSiglaDocumentacion() {
-  const campo = document.getElementById("campo-sigla_documentacion");
-  if (!campo) return;
+  const contenedor = document.getElementById("campo-sigla_documentacion");
+  const numero = contenedor?.querySelector(".sigla-numero");
+  if (!numero) return;
   const { data, error } = await supabase.from("patrimonio_arqueologico").select("sigla_documentacion");
   if (error || !data) return;
 
@@ -103,7 +119,9 @@ async function sugerirSiglaDocumentacion() {
     const coincidencia = /(\d+)\s*$/.exec(fila.sigla_documentacion || "");
     if (coincidencia) maximo = Math.max(maximo, Number(coincidencia[1]));
   }
-  campo.value = `ABL${String(maximo + 1).padStart(4, "0")}`;
+  // Solo como "placeholder": se ve en gris y hay que confirmarlo (o
+  // escribir otro numero), nunca se guarda solo porque se sugiera.
+  numero.placeholder = String(maximo + 1).padStart(4, "0");
 }
 
 function crearCampo(campo) {
@@ -113,6 +131,29 @@ function crearCampo(campo) {
   const etiqueta = document.createElement("label");
   etiqueta.textContent = campo.label;
   etiqueta.setAttribute("for", `campo-${campo.key}`);
+
+  // Sigla/codigo con prefijo fijo (ej. "ABL" + numero): el prefijo no
+  // se puede tocar, y el numero se sugiere como "placeholder" (en gris,
+  // sin rellenar de verdad) para que se vea claramente que es una
+  // propuesta a completar/confirmar, no un valor ya puesto.
+  if (campo.type === "sigla") {
+    const contenedor = document.createElement("div");
+    contenedor.className = "campo-sigla";
+    contenedor.id = `campo-${campo.key}`;
+    const prefijo = document.createElement("span");
+    prefijo.className = "sigla-prefijo";
+    prefijo.textContent = campo.prefijo;
+    const numero = document.createElement("input");
+    numero.type = "text";
+    numero.className = "sigla-numero";
+    numero.inputMode = "numeric";
+    numero.maxLength = campo.digitos;
+    contenedor.appendChild(prefijo);
+    contenedor.appendChild(numero);
+    envoltorio.appendChild(etiqueta);
+    envoltorio.appendChild(contenedor);
+    return envoltorio;
+  }
 
   // Varias casillas (una por opcion), para campos donde se puede elegir
   // mas de un valor a la vez (ej. un yacimiento de Bronce y Hierro).
@@ -208,6 +249,7 @@ async function cargarElementoExistente(categoria, id) {
 
   rellenarCampo("nombre", data.nombre);
   rellenarCampo("municipio", data.municipio);
+  rellenarCampo("merindad", data.merindad);
   for (const campo of CAMPOS_POR_CATEGORIA[categoria] || []) {
     rellenarCampo(campo.key, data[campo.key], campo.type);
   }
@@ -235,6 +277,11 @@ function rellenarCampo(key, valor, tipo) {
     }
   } else if (tipo === "percent") {
     control.value = convertirAPorcentaje(valor);
+  } else if (tipo === "sigla") {
+    // control es el div contenedor; dejamos solo los digitos del valor
+    // guardado (quitando el prefijo fijo, ej. "ABL") en el input real.
+    const numero = control.querySelector(".sigla-numero");
+    if (numero) numero.value = String(valor).replace(/^\D+/, "");
   } else if (tipo === "select") {
     // Los datos antiguos a veces no coinciden en mayusculas/acentos con
     // la opcion del desplegable (ej. "urbano" guardado vs "Urbano" en
@@ -277,6 +324,7 @@ async function guardar(evento) {
 
   datos.nombre = formulario.nombre.value.trim();
   datos.municipio = formulario.municipio.value.trim();
+  datos.merindad = formulario.merindad.value.trim();
 
   for (const campo of CAMPOS_POR_CATEGORIA[categoria] || []) {
     const control = document.getElementById(`campo-${campo.key}`);
@@ -290,6 +338,15 @@ async function guardar(evento) {
       datos[campo.key] = marcadas.join("-");
     } else if (campo.type === "percent") {
       datos[campo.key] = control.value === "" ? "" : `${control.value} %`;
+    } else if (campo.type === "sigla") {
+      const numero = control.querySelector(".sigla-numero");
+      // Si el empleado no toca el numero, se acepta la sugerencia que
+      // se ve en gris (el placeholder); si lo borra del todo sin
+      // escribir nada y tampoco hay sugerencia, se deja vacio.
+      const valorNumero = (numero?.value || numero?.placeholder || "").trim();
+      datos[campo.key] = valorNumero
+        ? `${campo.prefijo}${valorNumero.padStart(campo.digitos, "0")}`
+        : "";
     } else {
       datos[campo.key] = control.value;
     }
