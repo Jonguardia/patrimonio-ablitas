@@ -55,7 +55,14 @@ export function iniciarFiltroTipologia() {
     checkbox.checked = true;
     checkbox.addEventListener("change", () => alternarGrupoTipologia(grupo.id, checkbox.checked));
 
+    // Mismo color que el icono de ese periodo en el mapa, para que esta
+    // lista sirva tambien de leyenda (y no solo de filtro).
+    const muestraColor = document.createElement("span");
+    muestraColor.className = "muestra-color";
+    muestraColor.style.backgroundColor = grupo.color;
+
     etiqueta.appendChild(checkbox);
+    etiqueta.appendChild(muestraColor);
     etiqueta.append(" " + grupo.etiqueta);
     contenedor.appendChild(etiqueta);
   }

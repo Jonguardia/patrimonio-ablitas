@@ -55,13 +55,18 @@ export const CAPAS_REFERENCIA_DEFS = [
 // QGIS), asi que un yacimiento con varios periodos a la vez (ej.
 // "Bronce-Hierro") aparece en los dos grupos correspondientes.
 export const GRUPOS_TIPOLOGIA = [
-  { id: "edad_media", etiqueta: "Edad Media", terminos: ["Edad Media", "Moderno", "Contemporáneo", "Tardoantiguo"] },
-  { id: "hierro", etiqueta: "Hierro", terminos: ["Hierro"] },
-  { id: "bronce", etiqueta: "Bronce", terminos: ["Bronce"] },
-  { id: "eneolitico", etiqueta: "Eneolítico", terminos: ["Eneolítico"] },
-  { id: "neolitico", etiqueta: "Neolítico", terminos: ["Neolítico"] },
-  { id: "paleolitico", etiqueta: "Paleolítico", terminos: ["Paleolítico"] },
-  { id: "romano", etiqueta: "Romano", terminos: ["Romano"] },
+  {
+    id: "edad_media",
+    etiqueta: "Edad Media",
+    terminos: ["Edad Media", "Moderno", "Contemporáneo", "Tardoantiguo"],
+    color: "#3949AB",
+  },
+  { id: "hierro", etiqueta: "Hierro", terminos: ["Hierro"], color: "#FDD835" },
+  { id: "bronce", etiqueta: "Bronce", terminos: ["Bronce"], color: "#FB8C00" },
+  { id: "eneolitico", etiqueta: "Eneolítico", terminos: ["Eneolítico"], color: "#00ACC1" },
+  { id: "neolitico", etiqueta: "Neolítico", terminos: ["Neolítico"], color: "#7CB342" },
+  { id: "paleolitico", etiqueta: "Paleolítico", terminos: ["Paleolítico"], color: "#6D4C41" },
+  { id: "romano", etiqueta: "Romano", terminos: ["Romano"], color: "#E53935" },
 ];
 
 // Por defecto todos activos (como en QGIS, donde todas las capas
@@ -215,16 +220,19 @@ async function cargarDatos() {
   for (const registro of data) {
     if (!registro.geom) continue; // sin coordenadas (ej. Estandarte Gamazada)
     const estilo = ESTILO_POR_CATEGORIA[registro.categoria] || { color: "#000", radius: 6 };
+    const esYacimiento = registro.categoria === "arqueologico";
 
     const capa = L.geoJSON(registro.geom, {
       pointToLayer: (_, latlng) =>
-        L.circleMarker(latlng, {
-          pane: "capaElementos",
-          radius: estilo.radius,
-          color: estilo.color,
-          fillColor: estilo.color,
-          fillOpacity: 0.8,
-        }),
+        esYacimiento
+          ? L.marker(latlng, { pane: "capaElementos", icon: iconoYacimiento(registro.clasificacion) })
+          : L.circleMarker(latlng, {
+              pane: "capaElementos",
+              radius: estilo.radius,
+              color: estilo.color,
+              fillColor: estilo.color,
+              fillOpacity: 0.8,
+            }),
       style: { pane: "capaElementos", color: estilo.color, weight: 2, fillOpacity: 0.3 },
     });
 
@@ -375,6 +383,56 @@ export function categoriasDisponibles() {
 function tipologiaCoincide(texto, terminos) {
   if (!texto) return false;
   return terminos.some((termino) => texto.includes(termino));
+}
+
+// Que periodos (de los 7 de GRUPOS_TIPOLOGIA) coinciden con el texto de
+// clasificacion cultural de un yacimiento. Un yacimiento puede tener
+// varios a la vez (ej. "Romano-Moderno").
+function gruposCoincidentes(clasificacion) {
+  return GRUPOS_TIPOLOGIA.filter((grupo) => tipologiaCoincide(clasificacion, grupo.terminos));
+}
+
+// Icono de un yacimiento arqueologico: un circulo de color solido si
+// solo tiene un periodo, o una "tarta" repartida a partes iguales
+// entre colores si tiene varios (ej. Romano + Edad Media), para poder
+// distinguirlos sin tener que abrir cada ficha uno a uno.
+function iconoYacimiento(clasificacion) {
+  const colores = gruposCoincidentes(clasificacion).map((grupo) => grupo.color);
+  if (colores.length === 0) colores.push(ESTILO_POR_CATEGORIA.arqueologico.color);
+
+  const radio = 7;
+  const diametro = radio * 2;
+  const radioInterno = radio - 1;
+  let interior;
+
+  if (colores.length === 1) {
+    interior = `<circle cx="${radio}" cy="${radio}" r="${radioInterno}" fill="${colores[0]}" stroke="#333" stroke-width="1"/>`;
+  } else {
+    let angulo = -90; // empieza arriba del todo
+    const porCuna = 360 / colores.length;
+    const cunas = colores
+      .map((color) => {
+        const a0 = (angulo * Math.PI) / 180;
+        angulo += porCuna;
+        const a1 = (angulo * Math.PI) / 180;
+        const x0 = (radio + radioInterno * Math.cos(a0)).toFixed(2);
+        const y0 = (radio + radioInterno * Math.sin(a0)).toFixed(2);
+        const x1 = (radio + radioInterno * Math.cos(a1)).toFixed(2);
+        const y1 = (radio + radioInterno * Math.sin(a1)).toFixed(2);
+        const arcoGrande = porCuna > 180 ? 1 : 0;
+        return `<path d="M${radio},${radio} L${x0},${y0} A${radioInterno},${radioInterno} 0 ${arcoGrande} 1 ${x1},${y1} Z" fill="${color}"/>`;
+      })
+      .join("");
+    interior = `${cunas}<circle cx="${radio}" cy="${radio}" r="${radioInterno}" fill="none" stroke="#333" stroke-width="1"/>`;
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${diametro}" height="${diametro}" viewBox="0 0 ${diametro} ${diametro}">${interior}</svg>`;
+  return L.divIcon({
+    html: svg,
+    className: "icono-yacimiento",
+    iconSize: [diametro, diametro],
+    iconAnchor: [radio, radio],
+  });
 }
 
 function todosLosGruposActivos() {

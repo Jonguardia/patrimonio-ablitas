@@ -41,8 +41,10 @@ body {
   border-radius: 6px;
   font-size: 1rem;
   cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 .tarjeta-login button:hover { background: #713a0f; }
+.tarjeta-login button:active { transform: scale(0.98); }
 .error { color: #b00020; font-size: 0.85rem; }
 
 /* --- App principal --- */
@@ -57,25 +59,30 @@ body {
 .barra-superior h1 { font-size: 1.1rem; margin: 0; }
 .barra-superior button {
   margin-left: 1rem;
-  padding: 0.3rem 0.8rem;
+  padding: 0.35rem 0.9rem;
   border: 1px solid white;
   background: transparent;
   color: white;
-  border-radius: 6px;
+  border-radius: 7px;
   cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
+.barra-superior button:hover { background: rgba(255,255,255,0.18); }
+.barra-superior button:active { transform: scale(0.97); }
 .boton-cabecera {
   margin-left: 1rem;
-  padding: 0.3rem 0.8rem;
+  padding: 0.35rem 0.9rem;
   border: 1px solid white;
   background: transparent;
   color: white;
-  border-radius: 6px;
+  border-radius: 7px;
   text-decoration: none;
   font-size: 0.9rem;
   display: inline-block;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
-.boton-cabecera:hover { background: rgba(255,255,255,0.15); }
+.boton-cabecera:hover { background: rgba(255,255,255,0.18); }
+.boton-cabecera:active { transform: scale(0.97); }
 
 .buscador-envoltorio { position: relative; margin-bottom: 0.5rem; }
 #buscador {
@@ -120,11 +127,44 @@ body {
   padding: 1rem;
   border-right: 1px solid #ddd;
   overflow-y: auto;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.04);
 }
-.panel-filtros h2 { font-size: 1rem; margin-top: 0; }
-.filtro-item { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; }
+.panel-filtros h2 {
+  font-size: 0.8rem;
+  margin: 1.5rem 0 0.6rem 0;
+  padding-bottom: 0.35rem;
+  color: #8B4513;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid #f0e6da;
+}
+.panel-filtros h2:first-child { margin-top: 0; }
+.filtro-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.15rem;
+  padding: 0.25rem 0.35rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.filtro-item:hover { background: #f3ede2; }
+.muestra-color {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.25);
+  flex-shrink: 0;
+}
 
 #mapa { flex: 1; }
+
+/* Icono SVG de los yacimientos (circulo o "tarta" por periodo): quita
+   el fondo blanco y el borde que Leaflet pone por defecto a los iconos. */
+.icono-yacimiento { background: transparent; border: none; }
 
 .ficha-popup h3 { margin: 0 0 0.3rem 0; }
 .ficha-popup p { margin: 0.2rem 0; font-size: 0.85rem; }
@@ -228,8 +268,10 @@ body {
   cursor: pointer;
   color: white;
   background: #8B4513;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 .botones-formulario button:hover { background: #713a0f; }
+.botones-formulario button:active { transform: scale(0.98); }
 .boton-peligro { background: #b00020 !important; }
 .boton-peligro:hover { background: #7f0017 !important; }
 .mensaje-formulario { font-size: 0.9rem; color: #444; min-height: 1.2em; }
@@ -243,6 +285,7 @@ body {
   color: #8B4513;
   font-size: 0.78rem;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 .boton-copiar:hover { background: #8B4513; color: white; }
 
