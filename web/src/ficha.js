@@ -1,6 +1,7 @@
 import { supabase } from "./supabaseClient.js";
 import { ETIQUETA_POR_CATEGORIA, CAMPOS_POR_CATEGORIA } from "./categorias.js";
 import { generarPdfFicha } from "./pdfFicha.js";
+import { formatoUtm } from "./utm.js";
 
 const parametros = new URLSearchParams(window.location.search);
 const categoria = parametros.get("categoria");
@@ -25,6 +26,7 @@ const ETIQUETAS_CAMPO = {
   tipo: "Tipo",
   visitable: "Visitable",
   capacidad: "Capacidad (personas)",
+  coordenadas_utm: "Coordenadas (UTM ETRS89, huso 30N)",
 };
 
 let datosActuales = null;
@@ -59,10 +61,24 @@ function renderizar(data) {
   document.getElementById("titulo-ficha").textContent = data.nombre || "(sin nombre)";
   document.getElementById("subtitulo-ficha").textContent = ETIQUETA_POR_CATEGORIA[categoria] || categoria;
 
+  // Coordenadas en UTM (no en grados decimales): es el sistema que se
+  // usa en Navarra/IDENA, mas facil de leer y comparar para el personal
+  // del Ayuntamiento. Se guarda en el propio "data" para que el PDF
+  // (que reutiliza este mismo objeto) tambien la incluya.
+  if (data.lat != null && data.lng != null) {
+    data.coordenadas_utm = formatoUtm(data.lat, data.lng);
+  }
+
   const dl = document.getElementById("lista-campos");
   dl.innerHTML = "";
 
-  const camposAMostrar = ["nombre", "municipio", ...( (CAMPOS_POR_CATEGORIA[categoria] || []).map(c => c.key) )];
+  const camposAMostrar = [
+    "nombre",
+    "municipio",
+    "merindad",
+    ...(CAMPOS_POR_CATEGORIA[categoria] || []).map((c) => c.key),
+    "coordenadas_utm",
+  ];
 
   for (const clave of camposAMostrar) {
     const valor = data[clave];
@@ -76,12 +92,17 @@ function renderizar(data) {
   }
 
   if (data.lat != null && data.lng != null) {
-    const mapaMini = L.map("mapa-ficha", { zoomControl: false, dragging: false, scrollWheelZoom: false })
-      .setView([data.lat, data.lng], 16);
+    const mapaMini = L.map("mapa-ficha").setView([data.lat, data.lng], 17);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap",
+      maxZoom: 19,
     }).addTo(mapaMini);
     L.marker([data.lat, data.lng]).addTo(mapaMini);
+    // El contenedor puede no tener aun su tamano final cuando Leaflet
+    // calcula los tiles a cargar (se veia como una imagen pequena y a
+    // trozos); forzamos un recalculo para que se vea bien del todo.
+    requestAnimationFrame(() => mapaMini.invalidateSize());
+    setTimeout(() => mapaMini.invalidateSize(), 300);
   } else {
     document.getElementById("mapa-ficha").textContent = "Este elemento no tiene coordenadas registradas.";
   }

@@ -131,6 +131,12 @@ body {
 .ficha-popup-botones { margin-top: 0.5rem; display: flex; gap: 0.75rem; }
 .ficha-popup-botones a { font-size: 0.85rem; font-weight: 600; color: #1E88E5; }
 
+.ficha-popup-multiple ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.ficha-popup-multiple li { padding: 0.4rem 0; border-top: 1px solid #eee; font-size: 0.85rem; }
+.ficha-popup-multiple li:first-child { border-top: none; }
+.ficha-popup-multiple a { font-weight: 600; color: #1E88E5; }
+.ficha-popup-categoria { font-size: 0.78rem; color: #666; }
+
 /* --- Formulario de alta/edicion y ficha --- */
 .pagina-formulario {
   display: flex;

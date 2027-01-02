@@ -1,5 +1,5 @@
 import { supabase } from "./supabaseClient.js";
-import { CATEGORIAS_VISIBLES } from "./categorias.js";
+import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
 
 // Colores por categoria, para distinguir en el mapa
 const ESTILO_POR_CATEGORIA = {
@@ -244,6 +244,32 @@ function fichaHtml(registro) {
   `;
 }
 
+// Popup para varios elementos superpuestos en el mismo punto: una
+// lista corta con el nombre y la categoria de cada uno, y sus enlaces,
+// para elegir cual se quiere ver/editar.
+function fichaHtmlMultiple(registros) {
+  const items = registros
+    .map((registro) => {
+      const enlaceFicha = `ficha.html?categoria=${encodeURIComponent(registro.categoria)}&id=${registro.id}`;
+      const enlaceEditar = `formulario.html?categoria=${encodeURIComponent(registro.categoria)}&id=${registro.id}`;
+      return `
+        <li>
+          <strong>${escaparHtml(registro.nombre)}</strong>
+          <br />
+          <span class="ficha-popup-categoria">${escaparHtml(ETIQUETA_POR_CATEGORIA[registro.categoria] || registro.categoria)}</span>
+          <br />
+          <a href="${enlaceFicha}">Ver ficha</a> · <a href="${enlaceEditar}">Editar</a>
+        </li>`;
+    })
+    .join("");
+  return `
+    <div class="ficha-popup ficha-popup-multiple">
+      <h3>${registros.length} elementos en este punto</h3>
+      <ul>${items}</ul>
+    </div>
+  `;
+}
+
 function escaparHtml(texto) {
   const div = document.createElement("div");
   div.textContent = String(texto);
@@ -257,7 +283,7 @@ function aplicarFiltros() {
     grupo.clearLayers();
   }
 
-  let visibles = 0;
+  const visiblesEntradas = [];
   for (const entrada of entradas) {
     const { registro, capa, nombreNormalizado } = entrada;
     const categoriaOk = categoriaVisible[registro.categoria];
@@ -270,15 +296,44 @@ function aplicarFiltros() {
       );
     if (categoriaOk && textoOk && tipologiaOk) {
       capa.addTo(capasPorCategoria[registro.categoria]);
-      visibles++;
+      visiblesEntradas.push(entrada);
     }
   }
 
+  // Si dos o mas elementos visibles caen en el mismo punto (o casi, ej.
+  // un organo dentro de una iglesia que coincide con una torre), el
+  // click normal de Leaflet solo abre el de arriba del todo. Para que
+  // se puedan ver y elegir todos, agrupamos por coordenada y les damos
+  // a todos el mismo popup con la lista completa.
+  const gruposPorCoordenada = new Map();
+  for (const entrada of visiblesEntradas) {
+    const clave = claveCoordenada(entrada.registro);
+    if (!clave) continue;
+    if (!gruposPorCoordenada.has(clave)) gruposPorCoordenada.set(clave, []);
+    gruposPorCoordenada.get(clave).push(entrada);
+  }
+  for (const grupo of gruposPorCoordenada.values()) {
+    const html =
+      grupo.length > 1 ? fichaHtmlMultiple(grupo.map((e) => e.registro)) : fichaHtml(grupo[0].registro);
+    for (const entrada of grupo) entrada.capa.unbindPopup().bindPopup(html);
+  }
+
+  const visibles = visiblesEntradas.length;
   const totalCargado = entradas.length;
   document.getElementById("estado-carga").textContent =
     textoBusqueda === "" && Object.values(categoriaVisible).every(Boolean)
       ? `${totalCargado} elementos cargados.`
       : `${visibles} de ${totalCargado} elementos visibles.`;
+}
+
+// Misma coordenada (redondeada a ~1 metro) para agrupar marcadores
+// superpuestos. Devuelve null si el registro no tiene un punto (otras
+// geometrias no se agrupan).
+function claveCoordenada(registro) {
+  const coords = registro.geom?.coordinates;
+  if (!Array.isArray(coords) || coords.length < 2) return null;
+  const [lng, lat] = coords;
+  return `${lat.toFixed(5)},${lng.toFixed(5)}`;
 }
 
 export function alternarCategoria(categoria, visible) {
