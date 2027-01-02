@@ -6,6 +6,7 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
+      "Arreglo: la foto del mapa en el PDF a veces salía con el encuadre equivocado (muy alejada); ahora se espera a que el mapa esté asentado antes de capturarla. También se quita la \"m\" final de las coordenadas en el PDF.",
       "Nuevo botón \"Estadísticas\": totales y porcentajes por categoría, por periodo arqueológico, tipo de suelo, conservación media y cuánto está rellenado el catálogo.",
       "El marcador del elemento en la ficha y en el formulario pasa de azul a rojo, para no confundirlo con otros elementos azules de la web.",
       "Botón \"Ir a\" en la ficha y en los popups del mapa: abre Google Maps con la ruta desde el Ayuntamiento de Ablitas hasta ese elemento.",
