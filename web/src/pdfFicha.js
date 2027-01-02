@@ -9,7 +9,12 @@
 import { LOGO_AYUNTAMIENTO_DATAURL } from "./logoAyuntamiento.js";
 import { LOGO_GOBIERNO_NAVARRA_DATAURL } from "./logoGobiernoNavarra.js";
 
-export function generarPdfFicha({ categoria, datos, etiquetasCampo }) {
+// Campos de fecha/hora que se guardan en ISO (ej.
+// "2026-12-30T01:32:45.053661+00:00") y que van siempre al final de la
+// tabla, con un formato legible en vez del texto ISO tal cual.
+const CAMPOS_FECHA = new Set(["creado_en", "modificado_en"]);
+
+export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen }) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const anchoPagina = doc.internal.pageSize.getWidth();
@@ -25,19 +30,34 @@ export function generarPdfFicha({ categoria, datos, etiquetasCampo }) {
   doc.text(`Ficha de patrimonio cultural — ${etiquetaCategoria(categoria)}`, 14, 45);
   doc.text(`Municipio: Ablitas (Navarra)`, 14, 51);
 
-  const filas = [];
+  let inicioTabla = 58;
+  if (mapaImagen?.dataUrl && mapaImagen.ancho && mapaImagen.alto) {
+    const anchoImagen = anchoPagina - 28; // mismo margen (14mm) a cada lado
+    const altoImagen = anchoImagen * (mapaImagen.alto / mapaImagen.ancho);
+    doc.addImage(mapaImagen.dataUrl, "PNG", 14, inicioTabla, anchoImagen, altoImagen);
+    inicioTabla += altoImagen + 8;
+  }
+
+  // Las filas normales van primero; "Creado en"/"Modificado en" se
+  // guardan aparte para ponerlas siempre al final de la tabla.
+  const filasNormales = [];
+  const filasFecha = [];
   const camposOcultos = new Set(["nombre", "lat", "lng", "id"]);
   for (const [clave, valor] of Object.entries(datos)) {
     if (camposOcultos.has(clave) || valor === null || valor === undefined || valor === "") continue;
     const etiqueta = etiquetasCampo[clave] || clave;
+    if (CAMPOS_FECHA.has(clave)) {
+      filasFecha.push([etiqueta, formatoFechaLegible(valor)]);
+      continue;
+    }
     const texto = typeof valor === "boolean" ? (valor ? "Sí" : "No") : String(valor);
-    filas.push([etiqueta, texto]);
+    filasNormales.push([etiqueta, texto]);
   }
 
   doc.autoTable({
-    startY: 58,
+    startY: inicioTabla,
     head: [["Campo", "Valor"]],
-    body: filas,
+    body: [...filasNormales, ...filasFecha],
     styles: { fontSize: 10, cellPadding: 2 },
     headStyles: { fillColor: [139, 69, 19] }, // marron, a juego con el resto de la web
     columnStyles: { 0: { fontStyle: "bold", cellWidth: 55 } },
@@ -73,6 +93,23 @@ function dibujarLogos(doc, anchoPagina) {
     anchoLogoGN,
     altoLogoGN
   );
+}
+
+// Convierte una fecha/hora ISO ("2026-12-30T01:32:45.053661+00:00",
+// dificil de leer) en algo legible ("30/12/2026, 02:32"), en la hora
+// de Ablitas (Europa/Madrid). Si por lo que sea no se puede interpretar,
+// se deja el texto tal cual en vez de romper el PDF.
+function formatoFechaLegible(valorIso) {
+  const fecha = new Date(valorIso);
+  if (Number.isNaN(fecha.getTime())) return String(valorIso);
+  return fecha.toLocaleString("es-ES", {
+    timeZone: "Europe/Madrid",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function etiquetaCategoria(categoria) {

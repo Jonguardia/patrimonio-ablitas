@@ -137,3 +137,20 @@ export const CAMPOS_INICIALES = [
   { key: "nombre", label: "Nombre", type: "text", requerido: true },
   { key: "municipio", label: "Municipio", type: "text" },
 ];
+
+// Direccion de partida para los enlaces "Ir a" (Google Maps): el
+// Ayuntamiento de Ablitas, en la Plaza de los Fueros. Se pasa como
+// texto (no como coordenadas) para que sea Google Maps quien lo
+// localice.
+export const ORIGEN_AYUNTAMIENTO = "Ayuntamiento de Ablitas, Plaza de los Fueros, 31523 Ablitas, Navarra";
+
+// Enlace a Google Maps con la ruta en coche desde el Ayuntamiento hasta
+// unas coordenadas dadas.
+export function enlaceIrA(lat, lng) {
+  return (
+    "https://www.google.com/maps/dir/?api=1" +
+    `&origin=${encodeURIComponent(ORIGEN_AYUNTAMIENTO)}` +
+    `&destination=${lat},${lng}` +
+    "&travelmode=driving"
+  );
+}

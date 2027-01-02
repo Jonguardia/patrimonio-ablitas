@@ -30,7 +30,10 @@
         </div>
       </div>
 
-      <div id="mapa-ficha" style="height:380px;border-radius:8px;margin:1rem 0;"></div>
+      <div id="mapa-ficha" style="height:380px;border-radius:8px;margin:1.5rem 0;"></div>
+      <p id="ir-a-envoltorio" class="ir-a-envoltorio" hidden>
+        <a id="enlace-ir-a" class="boton-ir-a" href="#" target="_blank" rel="noopener">📍 Ir a (desde el Ayuntamiento de Ablitas)</a>
+      </p>
 
       <dl id="lista-campos"></dl>
     </div>
@@ -39,6 +42,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script type="module">
     import { exigirSesion } from "./src/auth.js";
     import { iniciarFicha } from "./src/ficha.js";

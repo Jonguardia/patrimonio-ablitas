@@ -627,3 +627,23 @@ body {
   text-decoration: none;
 }
 .leaflet-control-centrar a:hover { background: #f4f4f4; color: #8B4513; }
+
+/* --- Enlace "Ir a" en la ficha --- */
+.ir-a-envoltorio { margin: -0.8rem 0 1.2rem 0; }
+.boton-ir-a {
+  display: inline-block;
+  background: #fbe9d9;
+  border: 1px solid #c97a34;
+  border-radius: 999px;
+  color: #8B4513;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  text-decoration: none;
+}
+.boton-ir-a:hover { background: #f4d9b8; }
+
+/* Mientras se captura el mini-mapa de la ficha para meterlo en el PDF,
+   se ocultan sus controles (zoom, "Centrar", atribucion) para que en
+   el PDF solo salga el mapa en si. */
+#mapa-ficha.capturando-pdf .leaflet-control-container { display: none; }

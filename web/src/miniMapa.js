@@ -22,6 +22,10 @@ export async function crearMiniMapa(idContenedor) {
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",
+    // Los tiles de OSM sí mandan cabeceras CORS: con esto, html2canvas
+    // puede capturar el mapa como imagen (para el PDF de la ficha) sin
+    // que el lienzo quede "manchado" (tainted) por imagenes de otro origen.
+    crossOrigin: true,
   }).addTo(mapa);
 
   await Promise.all(

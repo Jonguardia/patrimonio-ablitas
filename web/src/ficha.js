@@ -1,5 +1,5 @@
 import { supabase } from "./supabaseClient.js";
-import { ETIQUETA_POR_CATEGORIA, CAMPOS_POR_CATEGORIA } from "./categorias.js";
+import { ETIQUETA_POR_CATEGORIA, CAMPOS_POR_CATEGORIA, enlaceIrA } from "./categorias.js";
 import { generarPdfFicha } from "./pdfFicha.js";
 import { convertirAUtm, formatoNumeroEs } from "./utm.js";
 import { crearMiniMapa } from "./miniMapa.js";
@@ -29,6 +29,8 @@ const ETIQUETAS_CAMPO = {
   capacidad: "Capacidad (personas)",
   coordenada_x: "Coordenada X (UTM ETRS89, huso 30N)",
   coordenada_y: "Coordenada Y (UTM ETRS89, huso 30N)",
+  creado_en: "Creado en",
+  modificado_en: "Modificado en",
 };
 
 let datosActuales = null;
@@ -54,9 +56,41 @@ export async function iniciarFicha() {
   await renderizar(data);
 
   document.getElementById("enlace-editar").href = `formulario.html?categoria=${categoria}&id=${id}`;
-  document.getElementById("btn-pdf").addEventListener("click", () => {
-    generarPdfFicha({ categoria, datos: datosActuales, etiquetasCampo: ETIQUETAS_CAMPO });
+  document.getElementById("btn-pdf").addEventListener("click", async () => {
+    const botonPdf = document.getElementById("btn-pdf");
+    const textoOriginal = botonPdf.textContent;
+    botonPdf.disabled = true;
+    botonPdf.textContent = "Generando…";
+    try {
+      const mapaImagen = await capturarMapaFicha();
+      generarPdfFicha({ categoria, datos: datosActuales, etiquetasCampo: ETIQUETAS_CAMPO, mapaImagen });
+    } finally {
+      botonPdf.disabled = false;
+      botonPdf.textContent = textoOriginal;
+    }
   });
+}
+
+// Convierte el mini-mapa de la ficha (tal cual se ve, con el marcador)
+// en una imagen, para poder incluirla en el PDF. Usa html2canvas,
+// cargado como <script> global en ficha.html. Si no esta disponible o
+// falla (por ejemplo, sin conexion a los servidores de mapas) se sigue
+// generando el PDF, simplemente sin la imagen.
+async function capturarMapaFicha() {
+  const contenedor = document.getElementById("mapa-ficha");
+  if (!contenedor || !window.html2canvas) return null;
+  // Ocultamos los controles de Leaflet (zoom, "Centrar", atribucion)
+  // mientras se hace la captura, para que en el PDF solo salga el mapa.
+  contenedor.classList.add("capturando-pdf");
+  try {
+    const canvas = await window.html2canvas(contenedor, { useCORS: true, logging: false });
+    return { dataUrl: canvas.toDataURL("image/png"), ancho: canvas.width, alto: canvas.height };
+  } catch (error) {
+    console.error("No se ha podido capturar el mapa para el PDF:", error);
+    return null;
+  } finally {
+    contenedor.classList.remove("capturando-pdf");
+  }
 }
 
 async function renderizar(data) {
@@ -116,8 +150,22 @@ async function renderizar(data) {
 
   if (data.lat != null && data.lng != null) {
     const mapaMini = await crearMiniMapa("mapa-ficha");
-    mapaMini.setView([data.lat, data.lng], 17);
-    L.marker([data.lat, data.lng]).addTo(mapaMini);
+    // Antes se hacia setView(..., 17): quedaba demasiado pegado al
+    // punto y no se veia nada de alrededor. Encuadramos una zona de
+    // 300 m en torno al elemento, con un margen visual (padding), para
+    // que se vea con mas contexto.
+    const centro = L.latLng(data.lat, data.lng);
+    mapaMini.fitBounds(centro.toBounds(300), { padding: [24, 24] });
+    L.marker(centro).addTo(mapaMini);
+
+    // "Ir a": enlace a Google Maps con la ruta desde el Ayuntamiento de
+    // Ablitas (Plaza de los Fueros) hasta este elemento.
+    const enlaceIrAEl = document.getElementById("enlace-ir-a");
+    const envoltorioIrA = document.getElementById("ir-a-envoltorio");
+    if (enlaceIrAEl && envoltorioIrA) {
+      enlaceIrAEl.href = enlaceIrA(data.lat, data.lng);
+      envoltorioIrA.hidden = false;
+    }
   } else {
     document.getElementById("mapa-ficha").textContent = "Este elemento no tiene coordenadas registradas.";
   }

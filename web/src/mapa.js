@@ -1,5 +1,5 @@
 import { supabase } from "./supabaseClient.js";
-import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
+import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA, enlaceIrA } from "./categorias.js";
 
 // Margen (en pixeles) alrededor del limite municipal al encuadrar el
 // mapa al abrir la pagina. Un solo numero para los dos sitios donde se
@@ -315,6 +315,7 @@ function normalizarTexto(texto) {
 function fichaHtml(registro) {
   const enlaceEditar = `formulario.html?categoria=${encodeURIComponent(registro.categoria)}&id=${registro.id}`;
   const enlaceFicha = `ficha.html?categoria=${encodeURIComponent(registro.categoria)}&id=${registro.id}`;
+  const coords = coordenadasDeRegistro(registro);
   return `
     <div class="ficha-popup">
       <h3>${escaparHtml(registro.nombre)}</h3>
@@ -326,9 +327,19 @@ function fichaHtml(registro) {
       <div class="ficha-popup-botones">
         <a href="${enlaceFicha}">Ver ficha</a>
         <a href="${enlaceEditar}">Editar</a>
+        ${coords ? `<a href="${enlaceIrA(coords.lat, coords.lng)}" target="_blank" rel="noopener">📍 Ir a</a>` : ""}
       </div>
     </div>
   `;
+}
+
+// Extrae {lat, lng} de la geometria de un registro (GeoJSON guarda
+// [lng, lat]), o null si no es un punto con coordenadas.
+function coordenadasDeRegistro(registro) {
+  const coords = registro.geom?.coordinates;
+  if (!Array.isArray(coords) || coords.length < 2) return null;
+  const [lng, lat] = coords;
+  return { lat, lng };
 }
 
 // Popup para varios elementos superpuestos en el mismo punto: una
@@ -339,13 +350,16 @@ function fichaHtmlMultiple(registros) {
     .map((registro) => {
       const enlaceFicha = `ficha.html?categoria=${encodeURIComponent(registro.categoria)}&id=${registro.id}`;
       const enlaceEditar = `formulario.html?categoria=${encodeURIComponent(registro.categoria)}&id=${registro.id}`;
+      const coords = coordenadasDeRegistro(registro);
       return `
         <li>
           <strong>${escaparHtml(registro.nombre)}</strong>
           <br />
           <span class="ficha-popup-categoria">${escaparHtml(ETIQUETA_POR_CATEGORIA[registro.categoria] || registro.categoria)}</span>
           <br />
-          <a href="${enlaceFicha}">Ver ficha</a> · <a href="${enlaceEditar}">Editar</a>
+          <a href="${enlaceFicha}">Ver ficha</a> · <a href="${enlaceEditar}">Editar</a>${
+            coords ? ` · <a href="${enlaceIrA(coords.lat, coords.lng)}" target="_blank" rel="noopener">📍 Ir a</a>` : ""
+          }
         </li>`;
     })
     .join("");
