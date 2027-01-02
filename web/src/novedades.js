@@ -8,7 +8,7 @@ export const NOVEDADES = [
     cambios: [
       "Nuevo botón \"Conectar QGIS\" junto a \"Salir\", con los datos e instrucciones para que Marta y Sandra conecten QGIS de escritorio a la misma base de datos.",
       "En \"Seleccionar todo\" (encima de los periodos arqueológicos) se vuelven a marcar los 7 periodos de golpe, para deshacer un \"solo\".",
-      "Si en el mapa tienes aislado un periodo (por ejemplo \"solo Romano\"), la tabla se abre ya filtrada igual, con aviso para quitar ese filtro.",
+      "Si en el mapa tienes aislado un periodo (por ejemplo \"solo Romano\") o tienes alguna categoría (Yacimientos/Religioso/Civil) desmarcada, la tabla se abre ya filtrada igual, con aviso para quitar esos filtros.",
       "Las coordenadas de la ficha se ven ahora como X e Y por separado, con un botón para copiar cada una.",
       "Nueva vista de tabla (como Excel): buscar, ordenar por columna, elegir qué columnas ver y exportar a CSV. Se abre con \"Ver tabla\" o \"Ver catálogo en tabla\".",
       "Los yacimientos arqueológicos se colorean por periodo en el mapa (repartido en varios colores si tienen más de uno), con un enlace \"solo\" para ver un único periodo.",

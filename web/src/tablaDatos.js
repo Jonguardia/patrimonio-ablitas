@@ -1,4 +1,10 @@
-import { centrarEnElemento, GRUPOS_TIPOLOGIA, gruposCoincidentes, idsGruposTipologiaActivos } from "./mapa.js";
+import {
+  centrarEnElemento,
+  GRUPOS_TIPOLOGIA,
+  gruposCoincidentes,
+  idsGruposTipologiaActivos,
+  categoriasVisiblesActivas,
+} from "./mapa.js";
 import { supabase } from "./supabaseClient.js";
 import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
 import { convertirAUtm, formatoNumeroEs } from "./utm.js";
@@ -69,6 +75,10 @@ let filasCache = [];
 // la lista de ids de periodo activos. Se puede quitar desde la propia
 // tabla sin que afecte al mapa.
 let periodosActivos = null;
+// Igual, pero para las categorias (Yacimientos/Religioso/Civil): si en
+// el mapa tienes alguna desmarcada, "Todas las categorías" en la tabla
+// no las incluye. null = sin restriccion (las 3 marcadas en el mapa).
+let categoriasActivas = null;
 
 function cargarColumnasGuardadas() {
   try {
@@ -103,11 +113,16 @@ export function abrirTablaDatos(categoriaInicial = "todas") {
   // abre ya filtrada igual; si estan los 7 activos, no hay filtro.
   const idsActivos = idsGruposTipologiaActivos();
   periodosActivos = idsActivos.length < GRUPOS_TIPOLOGIA.length ? idsActivos : null;
+  // Igual, pero con las categorias (Yacimientos/Religioso/Civil): si
+  // alguna esta desmarcada en el mapa, la tabla tampoco la ensena.
+  const categoriasVisibles = categoriasVisiblesActivas();
+  categoriasActivas = categoriasVisibles.length < CATEGORIAS_VISIBLES.length ? categoriasVisibles : null;
   construirModal();
 }
 
 async function obtenerFilas(categoria) {
-  const categorias = categoria === "todas" ? CATEGORIAS_VISIBLES : [categoria];
+  const categorias =
+    categoria === "todas" ? categoriasActivas ?? CATEGORIAS_VISIBLES : [categoria];
   const resultados = await Promise.all(
     categorias.map(async (cat) => {
       const { data, error } = await supabase.rpc("listar_elementos", { p_categoria: cat });
@@ -189,6 +204,7 @@ function construirModal() {
   selectCategoria.value = categoriaFiltro;
   selectCategoria.addEventListener("change", () => {
     categoriaFiltro = selectCategoria.value;
+    if (indicadorCategoria) indicadorCategoria.classList.toggle("oculto", categoriaFiltro !== "todas");
     cargarFilas();
   });
 
@@ -237,6 +253,26 @@ function construirModal() {
     });
     indicadorPeriodo.appendChild(botonQuitarPeriodo);
     controles.appendChild(indicadorPeriodo);
+  }
+
+  let indicadorCategoria = null;
+  if (categoriasActivas) {
+    const etiquetas = categoriasActivas.map((cat) => ETIQUETA_POR_CATEGORIA[cat] || cat);
+    indicadorCategoria = document.createElement("span");
+    indicadorCategoria.className = "modal-filtro-periodo";
+    indicadorCategoria.append("Categorías: " + etiquetas.join(", ") + " ");
+    const botonQuitarCategoria = document.createElement("button");
+    botonQuitarCategoria.type = "button";
+    botonQuitarCategoria.className = "modal-filtro-periodo-quitar";
+    botonQuitarCategoria.textContent = "×";
+    botonQuitarCategoria.title = "Quitar esta restricción de categorías (solo en la tabla)";
+    botonQuitarCategoria.addEventListener("click", () => {
+      categoriasActivas = null;
+      indicadorCategoria.remove();
+      cargarFilas();
+    });
+    indicadorCategoria.appendChild(botonQuitarCategoria);
+    controles.appendChild(indicadorCategoria);
   }
 
   const panelColumnas = document.createElement("div");

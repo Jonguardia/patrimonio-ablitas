@@ -611,3 +611,4 @@ body {
   padding: 0.05rem 0.3rem;
   font-size: 0.85em;
 }
+.modal-filtro-periodo.oculto { display: none; }

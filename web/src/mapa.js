@@ -411,6 +411,13 @@ export function categoriasDisponibles() {
   return CATEGORIAS_VISIBLES;
 }
 
+// Foto fija de que categorias (Yacimientos/Religioso/Civil) estan
+// marcadas ahora mismo en el mapa, para que por ejemplo la tabla pueda
+// abrirse sin ensenar patrimonio civil si esa casilla esta desmarcada.
+export function categoriasVisiblesActivas() {
+  return CATEGORIAS_VISIBLES.filter((categoria) => categoriaVisible[categoria]);
+}
+
 function tipologiaCoincide(texto, terminos) {
   if (!texto) return false;
   return terminos.some((termino) => texto.includes(termino));
