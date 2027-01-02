@@ -17,6 +17,31 @@ export const LIMITES_MUNICIPIO_ABLITAS = [
   [42.016670631, -1.49884872],
 ];
 
+// Boton "Centrar" reutilizable: vuelve a encuadrar un mapa Leaflet en
+// el mismo rectangulo (y el mismo margen) con el que empieza al
+// abrirse, por si el usuario se ha movido/alejado navegando. Se usa
+// tanto en el mapa grande como en los mini-mapas de la ficha y del
+// formulario de alta/edicion.
+export function agregarBotonCentrar(mapaLeaflet, limites = LIMITES_MUNICIPIO_ABLITAS, margen = MARGEN_ENCUADRE_INICIAL) {
+  const control = L.control({ position: "topleft" });
+  control.onAdd = () => {
+    const contenedor = L.DomUtil.create("div", "leaflet-bar leaflet-control-centrar");
+    const boton = L.DomUtil.create("a", "", contenedor);
+    boton.href = "#";
+    boton.title = "Centrar el mapa";
+    boton.setAttribute("role", "button");
+    boton.setAttribute("aria-label", "Centrar el mapa en el encuadre inicial");
+    boton.innerHTML = "⛶";
+    L.DomEvent.on(boton, "click", (evento) => {
+      L.DomEvent.stop(evento);
+      mapaLeaflet.fitBounds(limites, { padding: margen });
+    });
+    L.DomEvent.disableClickPropagation(contenedor);
+    return contenedor;
+  };
+  control.addTo(mapaLeaflet);
+}
+
 // Colores y forma por categoria, para distinguir en el mapa (la forma
 // ayuda a quien tenga dificultad para distinguir colores: no todo
 // depende del color).
@@ -98,6 +123,7 @@ export async function iniciarMapa() {
   // encuadre final (se notaba un "salto" hacia la izquierda). Empezando
   // ya con este mismo rectangulo, ese salto desaparece.
   mapa = L.map("mapa").fitBounds(LIMITES_MUNICIPIO_ABLITAS, { padding: MARGEN_ENCUADRE_INICIAL });
+  agregarBotonCentrar(mapa);
 
   // --- Capas base (se eligen con botones en la columna izquierda, no
   // con el control flotante de Leaflet: es mas intuitivo para alguien

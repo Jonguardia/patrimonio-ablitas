@@ -2,7 +2,7 @@
 // ficha: mismo contorno del termino municipal, mismas capas de
 // habitats y el mismo encuadre inicial que el mapa grande, para que
 // el usuario vea siempre el mismo contexto este donde este.
-import { LIMITES_MUNICIPIO_ABLITAS, MARGEN_ENCUADRE_INICIAL } from "./mapa.js";
+import { LIMITES_MUNICIPIO_ABLITAS, MARGEN_ENCUADRE_INICIAL, agregarBotonCentrar } from "./mapa.js";
 
 const CAPAS_DE_CONTEXTO = [
   { archivo: "data/limite_municipal.geojson", estilo: { color: "#B71C1C", weight: 3, fill: false } },
@@ -18,6 +18,7 @@ const CAPAS_DE_CONTEXTO = [
 
 export async function crearMiniMapa(idContenedor) {
   const mapa = L.map(idContenedor).fitBounds(LIMITES_MUNICIPIO_ABLITAS, { padding: MARGEN_ENCUADRE_INICIAL });
+  agregarBotonCentrar(mapa);
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",

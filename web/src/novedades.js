@@ -6,6 +6,7 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
+      "Botón \"Centrar\" (⛶) en el mapa grande y en los mini-mapas de la ficha y del formulario, para volver al encuadre inicial sin recargar la página.",
       "Nuevo botón \"Conectar QGIS\" junto a \"Salir\", con los datos e instrucciones para que Marta y Sandra conecten QGIS de escritorio a la misma base de datos.",
       "En \"Seleccionar todo\" (encima de los periodos arqueológicos) se vuelven a marcar los 7 periodos de golpe, para deshacer un \"solo\".",
       "Si en el mapa tienes aislado un periodo (por ejemplo \"solo Romano\") o tienes alguna categoría (Yacimientos/Religioso/Civil) desmarcada, la tabla se abre ya filtrada igual, con aviso para quitar esos filtros.",

@@ -612,3 +612,17 @@ body {
   font-size: 0.85em;
 }
 .modal-filtro-periodo.oculto { display: none; }
+
+/* --- Boton "Centrar" del mapa (grande y mini-mapas) --- */
+.leaflet-control-centrar a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-size: 1.1rem;
+  background: #fff;
+  color: #333;
+  text-decoration: none;
+}
+.leaflet-control-centrar a:hover { background: #f4f4f4; color: #8B4513; }
