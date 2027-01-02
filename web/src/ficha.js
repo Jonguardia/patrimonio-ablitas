@@ -83,8 +83,18 @@ async function capturarMapaFicha() {
   // mientras se hace la captura, para que en el PDF solo salga el mapa.
   contenedor.classList.add("capturando-pdf");
   try {
-    const canvas = await window.html2canvas(contenedor, { useCORS: true, logging: false });
-    return { dataUrl: canvas.toDataURL("image/png"), ancho: canvas.width, alto: canvas.height };
+    // "scale" limitado: en pantallas de alta densidad (movil, portatiles
+    // modernos) el devicePixelRatio puede ser 2 o 3, y sin tope
+    // html2canvas genera una imagen varias veces mas grande de lo que
+    // hace falta para un PDF (esto era buena parte de por que el PDF
+    // pesaba tanto). Y JPEG en vez de PNG: para una foto de mapa (muchos
+    // colores, nada de texto nitido que proteger) pesa mucho menos.
+    const canvas = await window.html2canvas(contenedor, {
+      useCORS: true,
+      logging: false,
+      scale: Math.min(window.devicePixelRatio || 1, 1.5),
+    });
+    return { dataUrl: canvas.toDataURL("image/jpeg", 0.7), ancho: canvas.width, alto: canvas.height };
   } catch (error) {
     console.error("No se ha podido capturar el mapa para el PDF:", error);
     return null;

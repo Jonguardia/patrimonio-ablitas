@@ -7,7 +7,7 @@ export const NOVEDADES = [
     fecha: "2 de enero de 2027",
     cambios: [
       "Botón \"Ir a\" en la ficha y en los popups del mapa: abre Google Maps con la ruta desde el Ayuntamiento de Ablitas hasta ese elemento.",
-      "El PDF de la ficha ya incluye una imagen del mapa; \"Creado en\" y \"Modificado en\" van al final, con fecha legible en vez del texto técnico.",
+      "El PDF de la ficha ya incluye una imagen del mapa; \"Creado en\" y \"Modificado en\" van al final, con fecha legible en vez del texto técnico. La imagen va más pequeña y comprimida, y el logo del Gobierno de Navarra pesa mucho menos, para que el PDF no pese tanto.",
       "En la barra lateral, \"Capas de referencia\" pasa a ir antes que \"Mapa base\".",
       "El mini-mapa de la ficha se ve con más contexto alrededor (antes quedaba demasiado pegado al punto).",
       "Botón \"Centrar\" (⛶) en el mapa grande y en los mini-mapas de la ficha y del formulario, para volver al encuadre inicial sin recargar la página.",

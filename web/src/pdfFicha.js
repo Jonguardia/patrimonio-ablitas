@@ -32,9 +32,17 @@ export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen }
 
   let inicioTabla = 58;
   if (mapaImagen?.dataUrl && mapaImagen.ancho && mapaImagen.alto) {
-    const anchoImagen = anchoPagina - 28; // mismo margen (14mm) a cada lado
-    const altoImagen = anchoImagen * (mapaImagen.alto / mapaImagen.ancho);
-    doc.addImage(mapaImagen.dataUrl, "PNG", 14, inicioTabla, anchoImagen, altoImagen);
+    // Mas pequena que antes (antes ocupaba casi todo el ancho de la
+    // pagina) para que la ficha entera quepa en una sola hoja.
+    const anchoMaximo = 95;
+    const altoMaximo = 65;
+    let anchoImagen = anchoMaximo;
+    let altoImagen = anchoImagen * (mapaImagen.alto / mapaImagen.ancho);
+    if (altoImagen > altoMaximo) {
+      altoImagen = altoMaximo;
+      anchoImagen = altoImagen * (mapaImagen.ancho / mapaImagen.alto);
+    }
+    doc.addImage(mapaImagen.dataUrl, "JPEG", 14, inicioTabla, anchoImagen, altoImagen);
     inicioTabla += altoImagen + 8;
   }
 
