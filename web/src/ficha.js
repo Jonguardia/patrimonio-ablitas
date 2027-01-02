@@ -61,11 +61,30 @@ export async function iniciarFicha() {
   document.getElementById("btn-pdf").addEventListener("click", async () => {
     const botonPdf = document.getElementById("btn-pdf");
     const textoOriginal = botonPdf.textContent;
+    // La pestana se abre YA, antes de cualquier "await": si se abre
+    // despues de esperar algo (la foto del mapa tarda un poco), el
+    // navegador puede bloquearla como si fuera un popup no deseado, al
+    // no venir ya "pegada" al clic del usuario.
+    const ventanaVistaPrevia = window.open("", "_blank");
+    try {
+      ventanaVistaPrevia?.document.write(
+        "<title>Generando PDF…</title><p style=\"font-family:sans-serif;padding:2rem;color:#555\">Generando el PDF de la ficha…</p>"
+      );
+    } catch {
+      // si por lo que sea no se puede escribir en la pestana, no pasa
+      // nada: simplemente se quedara en blanco hasta que cargue el PDF
+    }
     botonPdf.disabled = true;
     botonPdf.textContent = "Generando…";
     try {
       const mapaImagen = await capturarMapaFicha();
-      generarPdfFicha({ categoria, datos: datosActuales, etiquetasCampo: ETIQUETAS_CAMPO, mapaImagen });
+      generarPdfFicha({
+        categoria,
+        datos: datosActuales,
+        etiquetasCampo: ETIQUETAS_CAMPO,
+        mapaImagen,
+        ventanaVistaPrevia,
+      });
     } finally {
       botonPdf.disabled = false;
       botonPdf.textContent = textoOriginal;

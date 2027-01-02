@@ -6,6 +6,9 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
+      "Al descargar el PDF de la ficha, ahora se abre primero en una pestaña para revisarlo (visor de PDF del navegador), en vez de descargarse directamente.",
+      "Los botones \"Ir a\" indican ahora que llevan a Google Maps.",
+      "En la tabla (vista \"como Excel\"), cada fila lleva un número a la izquierda (1, 2, 3…) para ubicarse mejor; no es una columna más, solo una referencia visual.",
       "Marcador rojo con forma de chincheta clásica (como Google Maps) en la ficha y el formulario.",
       "Arreglo: en algunos casos, en el PDF la línea roja del límite municipal salía desplazada respecto al marcador (aunque en pantalla se viera bien correcta); ahora esa línea se dibuja con una técnica que no se desplaza al generar la foto del PDF.",
       "Arreglo: la foto del mapa en el PDF a veces salía con el encuadre equivocado (muy alejada); ahora se espera a que el mapa esté asentado antes de capturarla. También se quita la \"m\" final de las coordenadas en el PDF.",

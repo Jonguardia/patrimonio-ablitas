@@ -515,7 +515,25 @@ body {
 }
 .grupo-columnas-checks { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
 .modal-panel-columnas label { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; white-space: nowrap; }
-.modal-tabla-envoltorio { overflow: auto; flex: 1; }
+/* Numero de fila (1, 2, 3...) a la izquierda de cada fila de la tabla:
+   a proposito NO es una columna/celda mas (no entra en el ancho ni en
+   las exportaciones), solo una referencia visual para ubicarse, por
+   eso va como contador CSS en vez de como <td>. */
+.modal-tabla-envoltorio { overflow: auto; flex: 1; padding-left: 2.3rem; position: relative; }
+.tabla-datos tbody { counter-reset: fila-tabla; }
+.tabla-datos tbody tr { counter-increment: fila-tabla; position: relative; }
+.tabla-datos tbody tr::before {
+  content: counter(fila-tabla);
+  position: absolute;
+  left: -2.3rem;
+  width: 1.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: right;
+  color: #aaa;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
 .tabla-datos { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .tabla-datos thead th {
   position: sticky;

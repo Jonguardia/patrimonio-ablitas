@@ -354,7 +354,7 @@ function fichaHtml(registro) {
       <div class="ficha-popup-botones">
         <a href="${enlaceFicha}">Ver ficha</a>
         <a href="${enlaceEditar}">Editar</a>
-        ${coords ? `<a href="${enlaceIrA(coords.lat, coords.lng)}" target="_blank" rel="noopener">📍 Ir a</a>` : ""}
+        ${coords ? `<a href="${enlaceIrA(coords.lat, coords.lng)}" target="_blank" rel="noopener">📍 Ir a (Maps)</a>` : ""}
       </div>
     </div>
   `;
@@ -385,7 +385,7 @@ function fichaHtmlMultiple(registros) {
           <span class="ficha-popup-categoria">${escaparHtml(ETIQUETA_POR_CATEGORIA[registro.categoria] || registro.categoria)}</span>
           <br />
           <a href="${enlaceFicha}">Ver ficha</a> · <a href="${enlaceEditar}">Editar</a>${
-            coords ? ` · <a href="${enlaceIrA(coords.lat, coords.lng)}" target="_blank" rel="noopener">📍 Ir a</a>` : ""
+            coords ? ` · <a href="${enlaceIrA(coords.lat, coords.lng)}" target="_blank" rel="noopener">📍 Ir a (Maps)</a>` : ""
           }
         </li>`;
     })

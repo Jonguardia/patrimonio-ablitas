@@ -19,7 +19,7 @@ const CAMPOS_FECHA = new Set(["creado_en", "modificado_en"]);
 // quita, queda mas limpio en la tabla.
 const CAMPOS_SIN_UNIDAD_PDF = new Set(["coordenada_x", "coordenada_y"]);
 
-export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen }) {
+export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen, ventanaVistaPrevia }) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const anchoPagina = doc.internal.pageSize.getWidth();
@@ -87,7 +87,19 @@ export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen }
   );
 
   const nombreArchivo = `ficha_${(datos.nombre || "elemento").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.pdf`;
-  doc.save(nombreArchivo);
+  doc.setProperties({ title: nombreArchivo.replace(/\.pdf$/, "") });
+
+  // En vez de descargarlo directamente, se abre en una pestana con el
+  // visor de PDF del propio navegador: ahi se puede revisar antes de
+  // decidir si se descarga (el visor trae su propio boton de descarga
+  // e impresion). Si la pestana no se pudo abrir (bloqueador de
+  // ventanas emergentes, por ejemplo), se cae en la descarga directa de
+  // toda la vida para no perder el PDF generado.
+  if (ventanaVistaPrevia && !ventanaVistaPrevia.closed) {
+    ventanaVistaPrevia.location.href = doc.output("bloburl");
+  } else {
+    doc.save(nombreArchivo);
+  }
 }
 
 function dibujarLogos(doc, anchoPagina) {
