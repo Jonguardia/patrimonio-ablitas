@@ -14,6 +14,7 @@
     <h1>Patrimonio Cultural de Ablitas</h1>
     <div>
       <span id="estado-carga">Cargando…</span>
+      <button id="btn-novedades" class="boton-cabecera" type="button" title="Ver los últimos cambios de la web">Novedades</button>
       <a class="boton-cabecera" href="formulario.html">+ Nuevo elemento</a>
       <button id="btn-ver-tabla" class="boton-cabecera" type="button">Ver tabla</button>
       <a class="boton-cabecera" href="importar.html">Importar / Exportar</a>
@@ -77,8 +78,10 @@
       iniciarCapasReferencia,
     } from "./src/filtros.js";
     import { iniciarTablaDatos } from "./src/tablaDatos.js";
+    import { iniciarNovedades } from "./src/novedades.js";
 
     iniciarTablaDatos();
+    iniciarNovedades();
 
     // --- Secciones plegables de la columna izquierda ---
     for (const seccion of document.querySelectorAll(".seccion-filtro")) {

@@ -475,6 +475,14 @@ export function alternarGrupoTipologia(id, activo) {
   aplicarFiltros();
 }
 
+// "Solo este": deja encendido unicamente el periodo indicado y apaga
+// todos los demas, de una vez (para "quiero ver solo los romanos", sin
+// tener que desmarcar los otros 6 a mano).
+export function aislarGrupoTipologia(id) {
+  for (const grupo of GRUPOS_TIPOLOGIA) gruposTipologiaActivos[grupo.id] = grupo.id === id;
+  aplicarFiltros();
+}
+
 export function aplicarFiltroTipologia(valor) {
   tipologiaSeleccionada = valor || "";
   aplicarFiltros();

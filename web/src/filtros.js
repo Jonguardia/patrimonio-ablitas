@@ -3,6 +3,7 @@ import {
   categoriasDisponibles,
   GRUPOS_TIPOLOGIA,
   alternarGrupoTipologia,
+  aislarGrupoTipologia,
   CAPAS_REFERENCIA_DEFS,
   alternarCapaBase,
   alternarCapaReferencia,
@@ -56,7 +57,12 @@ export function iniciarFiltroTipologia() {
   if (!contenedor) return;
   contenedor.innerHTML = "";
 
+  const casillasPorId = {};
+
   for (const grupo of GRUPOS_TIPOLOGIA) {
+    const fila = document.createElement("div");
+    fila.className = "filtro-item-con-solo";
+
     const etiqueta = document.createElement("label");
     etiqueta.className = "filtro-item";
 
@@ -64,6 +70,7 @@ export function iniciarFiltroTipologia() {
     checkbox.type = "checkbox";
     checkbox.checked = true;
     checkbox.addEventListener("change", () => alternarGrupoTipologia(grupo.id, checkbox.checked));
+    casillasPorId[grupo.id] = checkbox;
 
     // Mismo color que el icono de ese periodo en el mapa, para que esta
     // lista sirva tambien de leyenda (y no solo de filtro).
@@ -74,7 +81,23 @@ export function iniciarFiltroTipologia() {
     etiqueta.appendChild(checkbox);
     etiqueta.appendChild(muestraColor);
     etiqueta.append(" " + grupo.etiqueta);
-    contenedor.appendChild(etiqueta);
+
+    // "solo": deja marcado unicamente este periodo y desmarca los
+    // demas, para poder aislar (ej.) solo los yacimientos romanos sin
+    // tener que desmarcar los otros 6 a mano.
+    const botonSolo = document.createElement("button");
+    botonSolo.type = "button";
+    botonSolo.className = "boton-solo";
+    botonSolo.textContent = "solo";
+    botonSolo.title = `Ver solo ${grupo.etiqueta}`;
+    botonSolo.addEventListener("click", () => {
+      for (const [id, casilla] of Object.entries(casillasPorId)) casilla.checked = id === grupo.id;
+      aislarGrupoTipologia(grupo.id);
+    });
+
+    fila.appendChild(etiqueta);
+    fila.appendChild(botonSolo);
+    contenedor.appendChild(fila);
   }
 }
 

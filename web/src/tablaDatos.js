@@ -1,7 +1,7 @@
 import { centrarEnElemento } from "./mapa.js";
 import { supabase } from "./supabaseClient.js";
 import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
-import { formatoUtm } from "./utm.js";
+import { convertirAUtm, formatoNumeroEs } from "./utm.js";
 
 // Vista "como Excel" de todos los elementos: se puede buscar, ordenar
 // por columna, filtrar por categoria y elegir que columnas se ven (hay
@@ -22,7 +22,8 @@ const COLUMNAS_OPCIONALES = [
   { clave: "tipo_suelo", etiqueta: "Tipo de suelo" },
   { clave: "clasificacion_cultural", etiqueta: "Clasificación cultural" },
   { clave: "grado_conservacion", etiqueta: "Conservación" },
-  { clave: "coordenadas", etiqueta: "Coordenadas (UTM)" },
+  { clave: "coordenada_x", etiqueta: "X (UTM)" },
+  { clave: "coordenada_y", etiqueta: "Y (UTM)" },
   { clave: "descripcion", etiqueta: "Descripción" },
   { clave: "observaciones", etiqueta: "Observaciones" },
   { clave: "tipologia", etiqueta: "Tipología", soloCategorias: ["arqueologico"] },
@@ -39,7 +40,17 @@ const COLUMNAS_OPCIONALES = [
 const GRUPOS_COLUMNAS = [
   {
     titulo: "Generales",
-    claves: ["municipio", "merindad", "tipo_suelo", "clasificacion_cultural", "grado_conservacion", "coordenadas", "descripcion", "observaciones"],
+    claves: [
+      "municipio",
+      "merindad",
+      "tipo_suelo",
+      "clasificacion_cultural",
+      "grado_conservacion",
+      "coordenada_x",
+      "coordenada_y",
+      "descripcion",
+      "observaciones",
+    ],
   },
   { titulo: "Yacimientos arqueológicos", claves: ["tipologia", "sigla_documentacion", "codigo_yacimiento", "extension_m2"] },
   { titulo: "Patrimonio religioso y civil", claves: ["grado_proteccion", "restauraciones"] },
@@ -111,9 +122,10 @@ function escaparCampoCsv(valor) {
 
 function valorCelda(registro, clave) {
   if (clave === "categoria") return ETIQUETA_POR_CATEGORIA[registro.categoria] || registro.categoria;
-  if (clave === "coordenadas") {
+  if (clave === "coordenada_x" || clave === "coordenada_y") {
     if (registro.lat == null || registro.lng == null) return "—";
-    return formatoUtm(registro.lat, registro.lng);
+    const utm = convertirAUtm(registro.lat, registro.lng);
+    return formatoNumeroEs(clave === "coordenada_x" ? utm.x : utm.y);
   }
   const valor = registro[clave];
   return valor === null || valor === undefined || valor === "" ? "—" : String(valor);

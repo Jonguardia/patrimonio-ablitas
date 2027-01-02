@@ -1,0 +1,99 @@
+// Lista de cambios recientes de la web, para que los empleados puedan
+// ver "que se ha añadido" sin tener que preguntar. Se mantiene a mano
+// (cada vez que se hace un cambio visible para quien usa la web, se
+// añade una linea aqui), mas reciente primero.
+export const NOVEDADES = [
+  {
+    fecha: "2 de enero de 2027",
+    cambios: [
+      "Las coordenadas de la ficha se ven ahora como X e Y por separado, con un botón para copiar cada una.",
+      "Nueva vista de tabla (como Excel): buscar, ordenar por columna, elegir qué columnas ver y exportar a CSV. Se abre con \"Ver tabla\" o \"Ver catálogo en tabla\".",
+      "Los yacimientos arqueológicos se colorean por periodo en el mapa (repartido en varios colores si tienen más de uno), con un enlace \"solo\" para ver un único periodo.",
+      "Patrimonio religioso y civil se distinguen también por forma en el mapa (triángulo y cuadrado), no solo por color.",
+      "Las secciones de la columna izquierda se pueden plegar clicando el título.",
+      "El mapa ya no \"salta\" al abrirse: empieza encuadrado en todo el término municipal desde el principio.",
+      "Mini-mapa de la ficha y del formulario más grande e interactivo, con el contorno del municipio y los hábitats.",
+      "Las coordenadas se pueden escribir y ver en UTM (huso 30N), además de en decimales.",
+      "Si hay varios elementos en el mismo punto del mapa, al clicar se ve una lista con todos, no solo el de arriba.",
+    ],
+  },
+  {
+    fecha: "31 de diciembre de 2026",
+    cambios: [
+      "La sigla de documentación de los yacimientos se sugiere sola, con el siguiente número disponible.",
+      "Tipo de suelo, tipología y clasificación cultural ahora son listas para elegir, en vez de texto libre.",
+      "El grado de conservación se ve como porcentaje.",
+      "Aparece el campo Merindad (Tudela) en el formulario.",
+    ],
+  },
+  {
+    fecha: "30 de diciembre de 2026",
+    cambios: [
+      "Se añaden las capas del proyecto QGIS (límite municipal, hábitats) como capas activables en el mapa.",
+      "El PDF de cada ficha incluye el escudo de Ablitas y el logo del Gobierno de Navarra.",
+      "Buscador con sugerencias mientras se escribe.",
+      "Exportar e importar el catálogo desde Excel.",
+      "Primera versión: mapa, acceso privado, formulario de alta/edición y ficha con PDF.",
+    ],
+  },
+];
+
+export function iniciarNovedades() {
+  document.getElementById("btn-novedades")?.addEventListener("click", abrirNovedades);
+}
+
+function abrirNovedades() {
+  document.getElementById("modal-novedades")?.remove();
+
+  const fondo = document.createElement("div");
+  fondo.id = "modal-novedades";
+  fondo.className = "modal-fondo";
+  fondo.addEventListener("click", (evento) => {
+    if (evento.target === fondo) cerrar();
+  });
+
+  const tarjeta = document.createElement("div");
+  tarjeta.className = "modal-tarjeta modal-tarjeta-novedades";
+
+  const cabecera = document.createElement("div");
+  cabecera.className = "modal-cabecera";
+  const titulo = document.createElement("h2");
+  titulo.textContent = "Novedades de la web";
+  const botonCerrar = document.createElement("button");
+  botonCerrar.type = "button";
+  botonCerrar.className = "modal-cerrar";
+  botonCerrar.setAttribute("aria-label", "Cerrar");
+  botonCerrar.textContent = "×";
+  botonCerrar.addEventListener("click", cerrar);
+  cabecera.appendChild(titulo);
+  cabecera.appendChild(botonCerrar);
+
+  const cuerpo = document.createElement("div");
+  cuerpo.className = "modal-novedades-cuerpo";
+  for (const bloque of NOVEDADES) {
+    const fecha = document.createElement("h3");
+    fecha.textContent = bloque.fecha;
+    const lista = document.createElement("ul");
+    for (const cambio of bloque.cambios) {
+      const item = document.createElement("li");
+      item.textContent = cambio;
+      lista.appendChild(item);
+    }
+    cuerpo.appendChild(fecha);
+    cuerpo.appendChild(lista);
+  }
+
+  tarjeta.appendChild(cabecera);
+  tarjeta.appendChild(cuerpo);
+  fondo.appendChild(tarjeta);
+  document.body.appendChild(fondo);
+  document.addEventListener("keydown", escapeParaCerrar);
+
+  function cerrar() {
+    fondo.remove();
+    document.removeEventListener("keydown", escapeParaCerrar);
+  }
+  function escapeParaCerrar(evento) {
+    if (evento.key === "Escape") cerrar();
+  }
+}
