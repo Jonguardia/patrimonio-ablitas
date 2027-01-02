@@ -6,7 +6,8 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
-"Arreglo: el marcador rojo (ficha, formulario y PDF) se veía pixelado/borroso por un borde demasiado fino para su tamaño; se ha quitado ese borde y se ha agrandado un poco, para que se vea nítido.",
+"En el formulario de alta/edición, los campos obligatorios (tipo de elemento y nombre) llevan ahora un asterisco rojo junto a su nombre, con una nota arriba explicando qué significa.",
+      "Arreglo: el marcador rojo (ficha, formulario y PDF) se veía pixelado/borroso por un borde demasiado fino para su tamaño; se ha quitado ese borde y se ha agrandado un poco, para que se vea nítido.",
       "El mapa de la ficha (y la foto que se incluye en el PDF) muestra ahora todavía más alrededores del yacimiento o sitio (900 m): antes se veía demasiado ampliado, pegado al punto.",
 "En la ficha, el botón \"Ver PDF\" y el enlace de descarga directa (con el nombre correcto del archivo) aparecen ya los dos juntos desde el principio; antes el enlace de descarga solo salía después de haber pulsado \"Ver PDF\" una vez.",
 "\"Volver al mapa\" ahora sale a los dos lados (izquierda y derecha) de la cabecera en la ficha, el formulario y la pantalla de importar/exportar, con el título centrado en medio.",

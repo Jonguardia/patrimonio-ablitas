@@ -137,6 +137,15 @@ function crearCampo(campo) {
   const etiqueta = document.createElement("label");
   etiqueta.textContent = campo.label;
   etiqueta.setAttribute("for", `campo-${campo.key}`);
+  // Asterisco rojo para que se vea a simple vista que el campo es
+  // obligatorio (ademas del "required" del propio navegador).
+  if (campo.requerido) {
+    const asterisco = document.createElement("span");
+    asterisco.className = "asterisco-obligatorio";
+    asterisco.title = "Obligatorio";
+    asterisco.textContent = " *";
+    etiqueta.appendChild(asterisco);
+  }
 
   // Sigla/codigo con prefijo fijo (ej. "ABL" + numero): el prefijo no
   // se puede tocar, y el numero se sugiere como "placeholder" (en gris,

@@ -20,14 +20,16 @@
 
   <div class="pagina-formulario">
     <form id="form-elemento" class="tarjeta-formulario">
+      <p class="ayuda"><span class="asterisco-obligatorio">*</span> Campo obligatorio.</p>
+
       <div class="campo">
-        <label for="categoria"><strong>¿Qué tipo de elemento es?</strong></label>
+        <label for="categoria"><strong>¿Qué tipo de elemento es?</strong><span class="asterisco-obligatorio" title="Obligatorio"> *</span></label>
         <select id="categoria" name="categoria" required></select>
         <p class="ayuda">Elige primero el tipo: los campos de abajo cambian según si es un yacimiento arqueológico, patrimonio religioso o patrimonio civil.</p>
       </div>
 
       <div class="campo">
-        <label for="nombre">Nombre</label>
+        <label for="nombre">Nombre<span class="asterisco-obligatorio" title="Obligatorio"> *</span></label>
         <input type="text" id="nombre" name="nombre" required />
       </div>
 

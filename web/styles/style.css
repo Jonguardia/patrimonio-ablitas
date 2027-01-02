@@ -238,6 +238,7 @@ body {
 }
 .campo { display: flex; flex-direction: column; gap: 0.3rem; }
 .campo label { font-weight: 600; font-size: 0.9rem; }
+.asterisco-obligatorio { color: #c0392b; font-weight: 700; }
 .campo input[type="text"],
 .campo input[type="number"],
 .campo select,
