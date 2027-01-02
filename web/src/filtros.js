@@ -4,6 +4,7 @@ import {
   GRUPOS_TIPOLOGIA,
   alternarGrupoTipologia,
   aislarGrupoTipologia,
+  activarTodosLosGruposTipologia,
   CAPAS_REFERENCIA_DEFS,
   alternarCapaBase,
   alternarCapaReferencia,
@@ -58,6 +59,19 @@ export function iniciarFiltroTipologia() {
   contenedor.innerHTML = "";
 
   const casillasPorId = {};
+
+  // "Seleccionar todo": deshace un "solo" de golpe, sin tener que ir
+  // marcando los 7 periodos uno a uno.
+  const botonTodos = document.createElement("button");
+  botonTodos.type = "button";
+  botonTodos.className = "boton-seleccionar-todo";
+  botonTodos.textContent = "Seleccionar todo";
+  botonTodos.title = "Volver a marcar todos los periodos";
+  botonTodos.addEventListener("click", () => {
+    for (const casilla of Object.values(casillasPorId)) casilla.checked = true;
+    activarTodosLosGruposTipologia();
+  });
+  contenedor.appendChild(botonTodos);
 
   for (const grupo of GRUPOS_TIPOLOGIA) {
     const fila = document.createElement("div");

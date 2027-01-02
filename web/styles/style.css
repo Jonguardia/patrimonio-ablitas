@@ -555,3 +555,39 @@ body {
 .modal-novedades-cuerpo h3:first-child { margin-top: 0.4rem; }
 .modal-novedades-cuerpo ul { margin: 0; padding-left: 1.2rem; }
 .modal-novedades-cuerpo li { font-size: 0.88rem; line-height: 1.5; margin-bottom: 0.35rem; }
+
+.boton-seleccionar-todo {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-size: 0.72rem;
+  color: #aaa;
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+}
+.boton-seleccionar-todo:hover { color: #8B4513; }
+
+.modal-filtro-periodo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: #fbe9d9;
+  border: 1px solid #c97a34;
+  border-radius: 999px;
+  color: #8B4513;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.7rem;
+}
+.modal-filtro-periodo-quitar {
+  background: none;
+  border: none;
+  color: #8B4513;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+.modal-filtro-periodo-quitar:hover { color: #5a2d0c; }

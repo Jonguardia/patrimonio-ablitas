@@ -1,4 +1,4 @@
-import { centrarEnElemento } from "./mapa.js";
+import { centrarEnElemento, GRUPOS_TIPOLOGIA, gruposCoincidentes, idsGruposTipologiaActivos } from "./mapa.js";
 import { supabase } from "./supabaseClient.js";
 import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
 import { convertirAUtm, formatoNumeroEs } from "./utm.js";
@@ -64,6 +64,11 @@ let orden = { columna: "nombre", ascendente: true };
 let categoriaFiltro = "todas";
 let textoFiltro = "";
 let filasCache = [];
+// Si al abrir la tabla el mapa tenia aislado algun periodo (ej. "solo
+// Romano"), se respeta aqui tambien: null = sin filtro de periodo, o
+// la lista de ids de periodo activos. Se puede quitar desde la propia
+// tabla sin que afecte al mapa.
+let periodosActivos = null;
 
 function cargarColumnasGuardadas() {
   try {
@@ -94,6 +99,10 @@ export function abrirTablaDatos(categoriaInicial = "todas") {
   categoriaFiltro = categoriaInicial;
   textoFiltro = "";
   orden = { columna: "nombre", ascendente: true };
+  // Si en el mapa hay un "solo" aplicado (ej. solo Romano), la tabla se
+  // abre ya filtrada igual; si estan los 7 activos, no hay filtro.
+  const idsActivos = idsGruposTipologiaActivos();
+  periodosActivos = idsActivos.length < GRUPOS_TIPOLOGIA.length ? idsActivos : null;
   construirModal();
 }
 
@@ -109,7 +118,17 @@ async function obtenerFilas(categoria) {
       return (data || []).map((fila) => ({ ...fila, categoria: cat }));
     })
   );
-  return resultados.flat();
+  let filas = resultados.flat();
+  // El filtro de periodo solo tiene sentido para yacimientos
+  // arqueologicos; religioso/civil pasan siempre.
+  if (periodosActivos) {
+    filas = filas.filter(
+      (fila) =>
+        fila.categoria !== "arqueologico" ||
+        gruposCoincidentes(fila.clasificacion_cultural).some((grupo) => periodosActivos.includes(grupo.id))
+    );
+  }
+  return filas;
 }
 
 // CSV con ";" como separador (asi lo abre Excel en español sin pedir
@@ -198,6 +217,27 @@ function construirModal() {
   controles.appendChild(campoBusqueda);
   controles.appendChild(botonColumnas);
   controles.appendChild(botonExportar);
+
+  if (periodosActivos) {
+    const etiquetas = GRUPOS_TIPOLOGIA.filter((grupo) => periodosActivos.includes(grupo.id)).map(
+      (grupo) => grupo.etiqueta
+    );
+    const indicadorPeriodo = document.createElement("span");
+    indicadorPeriodo.className = "modal-filtro-periodo";
+    indicadorPeriodo.append("Periodo: " + etiquetas.join(", ") + " ");
+    const botonQuitarPeriodo = document.createElement("button");
+    botonQuitarPeriodo.type = "button";
+    botonQuitarPeriodo.className = "modal-filtro-periodo-quitar";
+    botonQuitarPeriodo.textContent = "×";
+    botonQuitarPeriodo.title = "Quitar este filtro de periodo (solo en la tabla)";
+    botonQuitarPeriodo.addEventListener("click", () => {
+      periodosActivos = null;
+      indicadorPeriodo.remove();
+      cargarFilas();
+    });
+    indicadorPeriodo.appendChild(botonQuitarPeriodo);
+    controles.appendChild(indicadorPeriodo);
+  }
 
   const panelColumnas = document.createElement("div");
   panelColumnas.className = "modal-panel-columnas oculto";

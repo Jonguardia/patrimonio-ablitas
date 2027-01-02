@@ -418,8 +418,9 @@ function tipologiaCoincide(texto, terminos) {
 
 // Que periodos (de los 7 de GRUPOS_TIPOLOGIA) coinciden con el texto de
 // clasificacion cultural de un yacimiento. Un yacimiento puede tener
-// varios a la vez (ej. "Romano-Moderno").
-function gruposCoincidentes(clasificacion) {
+// varios a la vez (ej. "Romano-Moderno"). Exportada para que la tabla
+// "como Excel" pueda aplicar el mismo filtro de periodo que el mapa.
+export function gruposCoincidentes(clasificacion) {
   return GRUPOS_TIPOLOGIA.filter((grupo) => tipologiaCoincide(clasificacion, grupo.terminos));
 }
 
@@ -481,6 +482,20 @@ export function alternarGrupoTipologia(id, activo) {
 export function aislarGrupoTipologia(id) {
   for (const grupo of GRUPOS_TIPOLOGIA) gruposTipologiaActivos[grupo.id] = grupo.id === id;
   aplicarFiltros();
+}
+
+// "Seleccionar todo": vuelve a marcar los 7 periodos de golpe, para
+// deshacer un "solo" sin tener que marcar uno a uno.
+export function activarTodosLosGruposTipologia() {
+  for (const grupo of GRUPOS_TIPOLOGIA) gruposTipologiaActivos[grupo.id] = true;
+  aplicarFiltros();
+}
+
+// Foto fija de que periodos estan activos ahora mismo en el mapa (para
+// que, por ejemplo, la tabla "como Excel" pueda abrirse respetando un
+// "solo Romano" ya aplicado).
+export function idsGruposTipologiaActivos() {
+  return GRUPOS_TIPOLOGIA.filter((grupo) => gruposTipologiaActivos[grupo.id]).map((grupo) => grupo.id);
 }
 
 export function aplicarFiltroTipologia(valor) {
