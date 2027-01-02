@@ -78,18 +78,36 @@ export async function iniciarFicha() {
     botonPdf.textContent = "Generando…";
     try {
       const mapaImagen = await capturarMapaFicha();
-      generarPdfFicha({
+      const resultado = generarPdfFicha({
         categoria,
         datos: datosActuales,
         etiquetasCampo: ETIQUETAS_CAMPO,
         mapaImagen,
         ventanaVistaPrevia,
       });
+      // El boton "descargar" del propio visor de PDF del navegador no
+      // respeta el nombre de archivo para una pestana abierta con un
+      // blob: (le pone un identificador suelto, no el nombre del
+      // yacimiento) — es una limitacion del navegador, no se puede
+      // evitar desde aqui. Por eso, ademas de la vista previa, se deja
+      // aqui un enlace de descarga directa con el nombre correcto.
+      if (resultado) mostrarEnlaceDescargaDirecta(resultado.blobUrl, resultado.nombreArchivo);
     } finally {
       botonPdf.disabled = false;
       botonPdf.textContent = textoOriginal;
     }
   });
+}
+
+function mostrarEnlaceDescargaDirecta(blobUrl, nombreArchivo) {
+  document.getElementById("enlace-pdf-directo")?.remove();
+  const enlace = document.createElement("a");
+  enlace.id = "enlace-pdf-directo";
+  enlace.href = blobUrl;
+  enlace.download = nombreArchivo;
+  enlace.className = "enlace-pdf-directo";
+  enlace.textContent = `⬇ Descargar ${nombreArchivo}`;
+  document.getElementById("btn-pdf").insertAdjacentElement("afterend", enlace);
 }
 
 // Espera a que el mapa este quieto (sin animacion pendiente) y con los

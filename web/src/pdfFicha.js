@@ -91,15 +91,24 @@ export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen, 
 
   // En vez de descargarlo directamente, se abre en una pestana con el
   // visor de PDF del propio navegador: ahi se puede revisar antes de
-  // decidir si se descarga (el visor trae su propio boton de descarga
-  // e impresion). Si la pestana no se pudo abrir (bloqueador de
-  // ventanas emergentes, por ejemplo), se cae en la descarga directa de
-  // toda la vida para no perder el PDF generado.
+  // decidir si se descarga. Si la pestana no se pudo abrir (bloqueador
+  // de ventanas emergentes, por ejemplo), se cae en la descarga directa
+  // de toda la vida para no perder el PDF generado.
+  //
+  // El boton de descarga que trae el visor del navegador (dentro de esa
+  // pestana) NO respeta el nombre de archivo (usa un identificador
+  // suelto tipo "875a2331-....pdf", una limitacion del propio
+  // navegador: no hay forma de ponerle nombre a una descarga que sale
+  // de un blob: sin pasar por un enlace nuestro). Por eso se devuelve
+  // aqui tambien un enlace de descarga directa (con el nombre bueno)
+  // para quien lo necesite, en vez de confiar en el boton del visor.
   if (ventanaVistaPrevia && !ventanaVistaPrevia.closed) {
-    ventanaVistaPrevia.location.href = doc.output("bloburl");
-  } else {
-    doc.save(nombreArchivo);
+    const blobUrl = doc.output("bloburl");
+    ventanaVistaPrevia.location.href = blobUrl;
+    return { blobUrl, nombreArchivo };
   }
+  doc.save(nombreArchivo);
+  return null;
 }
 
 function dibujarLogos(doc, anchoPagina) {
