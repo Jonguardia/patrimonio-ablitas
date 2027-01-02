@@ -90,8 +90,8 @@ function colocarMarcador(lat, lng) {
   document.getElementById("lat").value = lat.toFixed(6);
   document.getElementById("lng").value = lng.toFixed(6);
   const utm = convertirAUtm(lat, lng);
-  document.getElementById("utm_x").value = Math.round(utm.x);
-  document.getElementById("utm_y").value = Math.round(utm.y);
+  document.getElementById("utm_x").value = utm.x.toFixed(2);
+  document.getElementById("utm_y").value = utm.y.toFixed(2);
   document.getElementById("ayuda-coordenadas").textContent =
     `Coordenadas elegidas: ${formatoUtm(lat, lng)}`;
 }

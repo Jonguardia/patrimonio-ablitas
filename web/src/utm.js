@@ -54,10 +54,25 @@ export function convertirAUtm(lat, lng) {
   return { huso, hemisferio, x, y };
 }
 
-// Texto listo para mostrar, ej. "Huso 30N — X: 612345 m, Y: 4654321 m"
+// Con 2 decimales y coma (no punto), igual que en la tabla de Marta,
+// para no perder la precision original de la medicion sobre el terreno
+// (redondear al metro entero, como se hacia antes, perdia los
+// centimetros que sí vienen en los datos originales).
+function formatoNumeroEs(numero, decimales = 2) {
+  return numero.toFixed(decimales).replace(".", ",");
+}
+
+// Texto listo para mostrar, ej. "Huso 30N — X: 612345,67 m, Y: 4654321,89 m"
 export function formatoUtm(lat, lng) {
   const { huso, hemisferio, x, y } = convertirAUtm(lat, lng);
-  return `Huso ${huso}${hemisferio} — X: ${Math.round(x)} m, Y: ${Math.round(y)} m`;
+  return `Huso ${huso}${hemisferio} — X: ${formatoNumeroEs(x)} m, Y: ${formatoNumeroEs(y)} m`;
+}
+
+// Version corta, sin "Huso..." ni "m", pensada para copiar y pegar tal
+// cual en otra hoja de calculo o programa GIS, ej. "X: 612345,67, Y: 4654321,89"
+export function formatoUtmCopiar(lat, lng) {
+  const { x, y } = convertirAUtm(lat, lng);
+  return `X: ${formatoNumeroEs(x)}, Y: ${formatoNumeroEs(y)}`;
 }
 
 // Conversion inversa (UTM -> lat/lng), para poder escribir las

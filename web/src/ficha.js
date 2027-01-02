@@ -1,7 +1,7 @@
 import { supabase } from "./supabaseClient.js";
 import { ETIQUETA_POR_CATEGORIA, CAMPOS_POR_CATEGORIA } from "./categorias.js";
 import { generarPdfFicha } from "./pdfFicha.js";
-import { formatoUtm } from "./utm.js";
+import { formatoUtm, formatoUtmCopiar } from "./utm.js";
 import { crearMiniMapa } from "./miniMapa.js";
 
 const parametros = new URLSearchParams(window.location.search);
@@ -95,7 +95,10 @@ async function renderizar(data) {
       botonCopiar.className = "boton-copiar";
       botonCopiar.textContent = "Copiar";
       botonCopiar.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(valor);
+        // Se copia la version corta ("X: ..., Y: ..."), lista para
+        // pegar en una hoja de calculo o en un programa GIS, con coma
+        // decimal en vez de punto, igual que en los datos de Marta.
+        await navigator.clipboard.writeText(formatoUtmCopiar(data.lat, data.lng));
         botonCopiar.textContent = "¡Copiado!";
         setTimeout(() => (botonCopiar.textContent = "Copiar"), 1500);
       });
