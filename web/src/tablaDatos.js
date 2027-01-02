@@ -1,33 +1,70 @@
-import { obtenerElementosParaTabla, centrarEnElemento } from "./mapa.js";
+import { centrarEnElemento } from "./mapa.js";
+import { supabase } from "./supabaseClient.js";
+import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
+import { formatoUtm } from "./utm.js";
 
-// Vista "como Excel" de todos los elementos cargados: se puede buscar,
-// ordenar por columna y filtrar por categoria; al hacer click en una
-// fila, se cierra la ventana y el mapa se centra en ese elemento.
+// Vista "como Excel" de todos los elementos: se puede buscar, ordenar
+// por columna, filtrar por categoria y elegir que columnas se ven (hay
+// muchas mas de las que caben a la vez, y no todas aplican a todas las
+// categorias). Usa la misma funcion (listar_elementos) que ya usa la
+// exportacion a Excel, asi que trae TODOS los campos de cada tabla, no
+// solo los que se usan para pintar el mapa.
 
-const ETIQUETAS_CATEGORIA = {
-  arqueologico: "Yacimiento arqueológico",
-  religioso: "Patrimonio religioso",
-  civil: "Patrimonio civil",
-};
+const COLUMNA_FIJA = { clave: "nombre", etiqueta: "Nombre" };
 
-const COLUMNAS = [
-  { clave: "nombre", etiqueta: "Nombre" },
-  { clave: "categoria", etiqueta: "Categoría" },
-  { clave: "clasificacion", etiqueta: "Clasificación" },
+const COLUMNA_CATEGORIA = { clave: "categoria", etiqueta: "Categoría" };
+
+// Columnas que se pueden activar/desactivar. "soloCategorias" limita en
+// que categorias tiene sentido (las demas mostraran "—").
+const COLUMNAS_OPCIONALES = [
+  { clave: "municipio", etiqueta: "Municipio" },
+  { clave: "merindad", etiqueta: "Merindad" },
+  { clave: "tipo_suelo", etiqueta: "Tipo de suelo" },
+  { clave: "clasificacion_cultural", etiqueta: "Clasificación cultural" },
+  { clave: "tipologia", etiqueta: "Tipología", soloCategorias: ["arqueologico"] },
   { clave: "grado_conservacion", etiqueta: "Conservación" },
-  { clave: "grado_proteccion", etiqueta: "Protección" },
+  { clave: "grado_proteccion", etiqueta: "Protección", soloCategorias: ["religioso", "civil"] },
+  { clave: "sigla_documentacion", etiqueta: "Sigla", soloCategorias: ["arqueologico"] },
+  { clave: "codigo_yacimiento", etiqueta: "Código", soloCategorias: ["arqueologico"] },
+  { clave: "extension_m2", etiqueta: "Extensión (m²)", soloCategorias: ["arqueologico"] },
+  { clave: "coordenadas", etiqueta: "Coordenadas (UTM)" },
   { clave: "descripcion", etiqueta: "Descripción" },
+  { clave: "observaciones", etiqueta: "Observaciones" },
+  { clave: "restauraciones", etiqueta: "Restauraciones", soloCategorias: ["religioso", "civil"] },
 ];
 
+const CLAVE_COLUMNAS_GUARDADAS = "patrimonio_tabla_columnas";
+const COLUMNAS_POR_DEFECTO = ["municipio", "clasificacion_cultural", "grado_conservacion", "descripcion"];
+
+let columnasActivas = cargarColumnasGuardadas();
 let orden = { columna: "nombre", ascendente: true };
 let categoriaFiltro = "todas";
 let textoFiltro = "";
+let filasCache = [];
+
+function cargarColumnasGuardadas() {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_COLUMNAS_GUARDADAS));
+    if (Array.isArray(guardado)) return new Set(guardado);
+  } catch {
+    // ignorar y usar el valor por defecto
+  }
+  return new Set(COLUMNAS_POR_DEFECTO);
+}
+
+function guardarColumnas() {
+  try {
+    localStorage.setItem(CLAVE_COLUMNAS_GUARDADAS, JSON.stringify([...columnasActivas]));
+  } catch {
+    // si localStorage no esta disponible, simplemente no se recuerda
+  }
+}
 
 export function iniciarTablaDatos() {
   document.getElementById("btn-ver-tabla")?.addEventListener("click", () => abrirTablaDatos("todas"));
   document
     .getElementById("btn-ver-tabla-yacimientos")
-    ?.addEventListener("click", () => abrirTablaDatos("arqueologico"));
+    ?.addEventListener("click", () => abrirTablaDatos("todas"));
 }
 
 export function abrirTablaDatos(categoriaInicial = "todas") {
@@ -35,6 +72,31 @@ export function abrirTablaDatos(categoriaInicial = "todas") {
   textoFiltro = "";
   orden = { columna: "nombre", ascendente: true };
   construirModal();
+}
+
+async function obtenerFilas(categoria) {
+  const categorias = categoria === "todas" ? CATEGORIAS_VISIBLES : [categoria];
+  const resultados = await Promise.all(
+    categorias.map(async (cat) => {
+      const { data, error } = await supabase.rpc("listar_elementos", { p_categoria: cat });
+      if (error) {
+        console.error(`Error cargando ${cat} para la tabla:`, error);
+        return [];
+      }
+      return (data || []).map((fila) => ({ ...fila, categoria: cat }));
+    })
+  );
+  return resultados.flat();
+}
+
+function valorCelda(registro, clave) {
+  if (clave === "categoria") return ETIQUETA_POR_CATEGORIA[registro.categoria] || registro.categoria;
+  if (clave === "coordenadas") {
+    if (registro.lat == null || registro.lng == null) return "—";
+    return formatoUtm(registro.lat, registro.lng);
+  }
+  const valor = registro[clave];
+  return valor === null || valor === undefined || valor === "" ? "—" : String(valor);
 }
 
 function construirModal() {
@@ -76,39 +138,51 @@ function construirModal() {
   selectCategoria.value = categoriaFiltro;
   selectCategoria.addEventListener("change", () => {
     categoriaFiltro = selectCategoria.value;
-    renderizarFilas();
+    cargarFilas();
   });
 
   const campoBusqueda = document.createElement("input");
   campoBusqueda.type = "search";
-  campoBusqueda.placeholder = "Buscar por nombre, clasificación...";
+  campoBusqueda.placeholder = "Buscar...";
   campoBusqueda.className = "modal-buscador";
   campoBusqueda.addEventListener("input", () => {
     textoFiltro = campoBusqueda.value;
-    renderizarFilas();
+    renderizarTabla();
   });
+
+  const botonColumnas = document.createElement("button");
+  botonColumnas.type = "button";
+  botonColumnas.className = "modal-boton-columnas";
+  botonColumnas.textContent = "Columnas ▾";
+  botonColumnas.addEventListener("click", () => panelColumnas.classList.toggle("oculto"));
 
   controles.appendChild(selectCategoria);
   controles.appendChild(campoBusqueda);
+  controles.appendChild(botonColumnas);
+
+  const panelColumnas = document.createElement("div");
+  panelColumnas.className = "modal-panel-columnas oculto";
+  for (const columna of COLUMNAS_OPCIONALES) {
+    const etiquetaCheckbox = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = columnasActivas.has(columna.clave);
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) columnasActivas.add(columna.clave);
+      else columnasActivas.delete(columna.clave);
+      guardarColumnas();
+      renderizarTabla();
+    });
+    etiquetaCheckbox.appendChild(checkbox);
+    etiquetaCheckbox.append(" " + columna.etiqueta);
+    panelColumnas.appendChild(etiquetaCheckbox);
+  }
 
   const envoltorioTabla = document.createElement("div");
   envoltorioTabla.className = "modal-tabla-envoltorio";
   const tabla = document.createElement("table");
   tabla.className = "tabla-datos";
   const thead = document.createElement("thead");
-  const filaEncabezado = document.createElement("tr");
-  for (const columna of COLUMNAS) {
-    const th = document.createElement("th");
-    th.dataset.columna = columna.clave;
-    th.textContent = columna.etiqueta;
-    th.addEventListener("click", () => {
-      if (orden.columna === columna.clave) orden.ascendente = !orden.ascendente;
-      else orden = { columna: columna.clave, ascendente: true };
-      renderizarFilas();
-    });
-    filaEncabezado.appendChild(th);
-  }
-  thead.appendChild(filaEncabezado);
   const tbody = document.createElement("tbody");
   tabla.appendChild(thead);
   tabla.appendChild(tbody);
@@ -119,29 +193,59 @@ function construirModal() {
 
   tarjeta.appendChild(cabecera);
   tarjeta.appendChild(controles);
+  tarjeta.appendChild(panelColumnas);
   tarjeta.appendChild(envoltorioTabla);
   tarjeta.appendChild(pie);
   fondo.appendChild(tarjeta);
   document.body.appendChild(fondo);
   document.addEventListener("keydown", escapeParaCerrar);
 
-  function renderizarFilas() {
-    for (const th of filaEncabezado.children) {
-      th.classList.toggle("ordenada-asc", th.dataset.columna === orden.columna && orden.ascendente);
-      th.classList.toggle("ordenada-desc", th.dataset.columna === orden.columna && !orden.ascendente);
+  function columnasVisibles() {
+    return [
+      COLUMNA_FIJA,
+      COLUMNA_CATEGORIA,
+      ...COLUMNAS_OPCIONALES.filter(
+        (c) =>
+          columnasActivas.has(c.clave) &&
+          (!c.soloCategorias || categoriaFiltro === "todas" || c.soloCategorias.includes(categoriaFiltro))
+      ),
+    ];
+  }
+
+  function renderizarCabecera() {
+    thead.innerHTML = "";
+    const fila = document.createElement("tr");
+    for (const columna of columnasVisibles()) {
+      const th = document.createElement("th");
+      th.dataset.columna = columna.clave;
+      th.textContent = columna.etiqueta;
+      th.classList.toggle("ordenada-asc", columna.clave === orden.columna && orden.ascendente);
+      th.classList.toggle("ordenada-desc", columna.clave === orden.columna && !orden.ascendente);
+      th.addEventListener("click", () => {
+        if (orden.columna === columna.clave) orden.ascendente = !orden.ascendente;
+        else orden = { columna: columna.clave, ascendente: true };
+        renderizarTabla();
+      });
+      fila.appendChild(th);
+    }
+    thead.appendChild(fila);
+  }
+
+  function renderizarTabla() {
+    renderizarCabecera();
+    const columnas = columnasVisibles();
+    const normal = (textoFiltro || "").toLowerCase().trim();
+
+    let filas = filasCache;
+    if (normal) {
+      filas = filas.filter((registro) =>
+        columnas.some((columna) => valorCelda(registro, columna.clave).toLowerCase().includes(normal))
+      );
     }
 
-    const normal = (textoFiltro || "").toLowerCase().trim();
-    let filas = obtenerElementosParaTabla().filter((registro) => {
-      if (categoriaFiltro !== "todas" && registro.categoria !== categoriaFiltro) return false;
-      if (!normal) return true;
-      const texto = `${registro.nombre || ""} ${registro.clasificacion || ""} ${registro.descripcion || ""}`.toLowerCase();
-      return texto.includes(normal);
-    });
-
-    filas.sort((a, b) => {
-      const va = (a[orden.columna] ?? "").toString().toLowerCase();
-      const vb = (b[orden.columna] ?? "").toString().toLowerCase();
+    filas = [...filas].sort((a, b) => {
+      const va = valorCelda(a, orden.columna).toLowerCase();
+      const vb = valorCelda(b, orden.columna).toLowerCase();
       const comparacion = va.localeCompare(vb, "es");
       return orden.ascendente ? comparacion : -comparacion;
     });
@@ -150,15 +254,11 @@ function construirModal() {
     for (const registro of filas) {
       const fila = document.createElement("tr");
       fila.tabIndex = 0;
-      for (const columna of COLUMNAS) {
+      for (const columna of columnas) {
         const td = document.createElement("td");
-        if (columna.clave === "categoria") {
-          td.textContent = ETIQUETAS_CATEGORIA[registro.categoria] || registro.categoria;
-        } else {
-          const valor = registro[columna.clave];
-          td.textContent = valor ? valor : "—";
-          if (columna.clave === "descripcion" && valor) td.title = valor;
-        }
+        const texto = valorCelda(registro, columna.clave);
+        td.textContent = texto;
+        if ((columna.clave === "descripcion" || columna.clave === "observaciones") && texto !== "—") td.title = texto;
         fila.appendChild(td);
       }
       const irAlMapa = () => {
@@ -176,7 +276,15 @@ function construirModal() {
       filas.length === 1 ? "1 elemento. Clica una fila para verla en el mapa." : `${filas.length} elementos. Clica una fila para verla en el mapa.`;
   }
 
-  renderizarFilas();
+  async function cargarFilas() {
+    renderizarCabecera();
+    tbody.innerHTML = "";
+    pie.textContent = "Cargando…";
+    filasCache = await obtenerFilas(categoriaFiltro);
+    renderizarTabla();
+  }
+
+  cargarFilas();
 }
 
 function escapeParaCerrar(evento) {

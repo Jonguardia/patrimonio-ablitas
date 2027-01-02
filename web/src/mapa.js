@@ -21,7 +21,7 @@ export const LIMITES_MUNICIPIO_ABLITAS = [
 // ayuda a quien tenga dificultad para distinguir colores: no todo
 // depende del color).
 export const ESTILO_POR_CATEGORIA = {
-  arqueologico: { color: "#8B4513", radius: 6, forma: "circulo" },
+  arqueologico: { color: "#424242", radius: 6, forma: "circulo" },
   religioso: { color: "#6A0DAD", radius: 7, forma: "triangulo" },
   civil: { color: "#1E88E5", radius: 7, forma: "cuadrado" },
   industrial: { color: "#757575", radius: 7, forma: "circulo" },
@@ -478,13 +478,6 @@ export function alternarGrupoTipologia(id, activo) {
 export function aplicarFiltroTipologia(valor) {
   tipologiaSeleccionada = valor || "";
   aplicarFiltros();
-}
-
-// Para la vista de tabla ("ver como Excel"): todos los elementos
-// cargados, tal cual vienen de v_mapa_patrimonio (id, categoria, nombre,
-// clasificacion, grado_conservacion, grado_proteccion, descripcion).
-export function obtenerElementosParaTabla() {
-  return entradas.map((e) => e.registro);
 }
 
 // Para el desplegable de sugerencias de busqueda: devuelve hasta
