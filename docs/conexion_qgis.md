@@ -50,10 +50,20 @@ Settings → Database*):
   tenéis).
 
 Una vez conectado veréis `patrimonio_arqueologico`, `patrimonio_religioso`
-y `patrimonio_civil` como capas normales, con su columna `geom` en
-PostGIS. Se puede editar desde ahí en paralelo con la web: ambos
-caminos leen y escriben las mismas tablas.
+y `patrimonio_civil` como capas normales, con su columna `geom`, que
+QGIS reconoce automáticamente por PostGIS.
 
-**Importante**: si tenéis QGIS abierto mucho rato, usad el puerto del
-pooler (6543) en vez del directo (5432), para no agotar el límite de
-conexiones simultáneas del plan gratuito de Supabase.
+### Dos cosas a tener en cuenta
+
+1. **Edición en paralelo con la web.** Marta y Sandra podéis editar
+   directamente esas tablas desde QGIS, a la vez que los empleados
+   editan desde la web — los dos caminos leen y escriben las mismas
+   tablas, así que los cambios se ven en ambos sitios. Lo único que no
+   heredan las ediciones hechas desde QGIS son las "ayudas" que solo
+   viven en el formulario web (por ejemplo, la sugerencia automática de
+   sigla de documentación) — no rompe nada, simplemente esa ayuda
+   concreta no se activa.
+2. **Límite de conexiones.** El plan gratuito de Supabase admite menos
+   conexiones simultáneas por el puerto directo (5432) que por el
+   *pooler* (6543). Si vais a tener QGIS abierto mucho rato, usad el
+   pooler para no competir por conexiones con la web.

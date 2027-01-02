@@ -591,3 +591,23 @@ body {
   padding: 0 0.2rem;
 }
 .modal-filtro-periodo-quitar:hover { color: #5a2d0c; }
+
+/* --- Panel de conexion QGIS --- */
+.modal-tarjeta-qgis { max-width: 620px; max-height: 82vh; }
+.modal-qgis-cuerpo { padding: 0.6rem 1.3rem 1.3rem; overflow-y: auto; font-size: 0.9rem; line-height: 1.55; }
+.modal-qgis-cuerpo p { margin: 0 0 0.8rem 0; }
+.modal-qgis-cuerpo .nota-qgis {
+  background: #f4ede3;
+  border-left: 3px solid #c97a34;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.85rem;
+}
+.modal-qgis-cuerpo ul, .modal-qgis-cuerpo ol { margin: 0 0 0.9rem 0; padding-left: 1.3rem; }
+.modal-qgis-cuerpo li { margin-bottom: 0.45rem; }
+.modal-qgis-cuerpo h3 { font-size: 0.85rem; color: #8B4513; margin: 1rem 0 0.4rem 0; }
+.modal-qgis-cuerpo code {
+  background: #eee;
+  border-radius: 3px;
+  padding: 0.05rem 0.3rem;
+  font-size: 0.85em;
+}
