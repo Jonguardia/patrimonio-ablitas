@@ -1,7 +1,7 @@
 import { supabase } from "./supabaseClient.js";
 import { ETIQUETA_POR_CATEGORIA, CAMPOS_POR_CATEGORIA } from "./categorias.js";
 import { generarPdfFicha } from "./pdfFicha.js";
-import { formatoUtm, formatoUtmCopiar } from "./utm.js";
+import { convertirAUtm, formatoNumeroEs } from "./utm.js";
 import { crearMiniMapa } from "./miniMapa.js";
 
 const parametros = new URLSearchParams(window.location.search);
@@ -27,7 +27,8 @@ const ETIQUETAS_CAMPO = {
   tipo: "Tipo",
   visitable: "Visitable",
   capacidad: "Capacidad (personas)",
-  coordenadas_utm: "Coordenadas (UTM ETRS89, huso 30N)",
+  coordenada_x: "Coordenada X (UTM ETRS89, huso 30N)",
+  coordenada_y: "Coordenada Y (UTM ETRS89, huso 30N)",
 };
 
 let datosActuales = null;
@@ -64,10 +65,14 @@ async function renderizar(data) {
 
   // Coordenadas en UTM (no en grados decimales): es el sistema que se
   // usa en Navarra/IDENA, mas facil de leer y comparar para el personal
-  // del Ayuntamiento. Se guarda en el propio "data" para que el PDF
-  // (que reutiliza este mismo objeto) tambien la incluya.
+  // del Ayuntamiento. Se guardan como dos campos sueltos (X e Y), cada
+  // uno con solo el numero, en vez de una frase larga. Se guardan en el
+  // propio "data" para que el PDF (que reutiliza este mismo objeto)
+  // tambien las incluya.
   if (data.lat != null && data.lng != null) {
-    data.coordenadas_utm = formatoUtm(data.lat, data.lng);
+    const utm = convertirAUtm(data.lat, data.lng);
+    data.coordenada_x = `${formatoNumeroEs(utm.x)} m`;
+    data.coordenada_y = `${formatoNumeroEs(utm.y)} m`;
   }
 
   const dl = document.getElementById("lista-campos");
@@ -78,7 +83,8 @@ async function renderizar(data) {
     "municipio",
     "merindad",
     ...(CAMPOS_POR_CATEGORIA[categoria] || []).map((c) => c.key),
-    "coordenadas_utm",
+    "coordenada_x",
+    "coordenada_y",
   ];
 
   for (const clave of camposAMostrar) {
@@ -87,7 +93,7 @@ async function renderizar(data) {
     const dt = document.createElement("dt");
     dt.textContent = ETIQUETAS_CAMPO[clave] || clave;
     const dd = document.createElement("dd");
-    if (clave === "coordenadas_utm") {
+    if (clave === "coordenada_x" || clave === "coordenada_y") {
       const texto = document.createElement("span");
       texto.textContent = valor;
       const botonCopiar = document.createElement("button");
@@ -95,10 +101,7 @@ async function renderizar(data) {
       botonCopiar.className = "boton-copiar";
       botonCopiar.textContent = "Copiar";
       botonCopiar.addEventListener("click", async () => {
-        // Se copia la version corta ("X: ..., Y: ..."), lista para
-        // pegar en una hoja de calculo o en un programa GIS, con coma
-        // decimal en vez de punto, igual que en los datos de Marta.
-        await navigator.clipboard.writeText(formatoUtmCopiar(data.lat, data.lng));
+        await navigator.clipboard.writeText(valor);
         botonCopiar.textContent = "¡Copiado!";
         setTimeout(() => (botonCopiar.textContent = "Copiar"), 1500);
       });

@@ -58,7 +58,7 @@ export function convertirAUtm(lat, lng) {
 // para no perder la precision original de la medicion sobre el terreno
 // (redondear al metro entero, como se hacia antes, perdia los
 // centimetros que sí vienen en los datos originales).
-function formatoNumeroEs(numero, decimales = 2) {
+export function formatoNumeroEs(numero, decimales = 2) {
   return numero.toFixed(decimales).replace(".", ",");
 }
 
