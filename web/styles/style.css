@@ -153,19 +153,6 @@ body {
 .seccion-filtro.colapsada .cuerpo-seccion { display: none; }
 .seccion-filtro.colapsada .flecha-seccion { transform: rotate(-90deg); }
 
-/* --- Prueba: modo oscuro (boton de la luna en la cabecera) --- */
-html[data-tema="oscuro"] body { background: #1b1b1b; color: #e8e8e8; }
-html[data-tema="oscuro"] .panel-filtros { background: #242424; border-right-color: #3a3a3a; }
-html[data-tema="oscuro"] .panel-filtros h2 { color: #e0b089; border-bottom-color: #3a3a3a; }
-html[data-tema="oscuro"] .filtro-item:hover { background: #333; }
-html[data-tema="oscuro"] .titulo-seccion:hover { color: #f0c39c; }
-html[data-tema="oscuro"] #buscador,
-html[data-tema="oscuro"] .sugerencias-busqueda { background: #2e2e2e; color: #eee; border-color: #444; }
-html[data-tema="oscuro"] .sugerencias-busqueda li { border-bottom-color: #3a3a3a; }
-html[data-tema="oscuro"] .sugerencias-busqueda li:hover { background: #3a3a3a; }
-html[data-tema="oscuro"] .ayuda { color: #999; }
-html[data-tema="oscuro"] .muestra-color,
-html[data-tema="oscuro"] .muestra-forma svg { filter: brightness(1.15); }
 .filtro-item {
   display: flex;
   align-items: center;
@@ -400,3 +387,102 @@ html[data-tema="oscuro"] .muestra-forma svg { filter: brightness(1.15); }
 }
 .tarjeta-importar button:hover { background: #713a0f; }
 .progreso-importacion { font-size: 0.9rem; white-space: pre-wrap; }
+
+/* --- Enlace "Ver todos en tabla" dentro de una seccion del filtro --- */
+.enlace-tabla {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 0.4rem;
+  color: #8B4513;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.enlace-tabla:hover { color: #6a3410; }
+
+/* --- Vista de tabla ("ver como Excel") --- */
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1.5rem;
+}
+.modal-tarjeta {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  width: 100%;
+  max-width: 920px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.2rem 0.6rem;
+  border-bottom: 1px solid #eee;
+}
+.modal-cabecera h2 { margin: 0; font-size: 1.1rem; color: #8B4513; }
+.modal-cerrar {
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #666;
+  padding: 0 0.3rem;
+}
+.modal-cerrar:hover { color: #222; }
+.modal-controles {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.8rem 1.2rem;
+  border-bottom: 1px solid #eee;
+  flex-wrap: wrap;
+}
+.modal-controles select,
+.modal-buscador {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+.modal-buscador { flex: 1; min-width: 200px; }
+.modal-tabla-envoltorio { overflow: auto; flex: 1; }
+.tabla-datos { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tabla-datos thead th {
+  position: sticky;
+  top: 0;
+  background: #f2f0e9;
+  text-align: left;
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  border-bottom: 2px solid #ddd;
+}
+.tabla-datos thead th:hover { background: #ece7da; }
+.tabla-datos thead th.ordenada-asc::after { content: " ▲"; font-size: 0.7em; }
+.tabla-datos thead th.ordenada-desc::after { content: " ▼"; font-size: 0.7em; }
+.tabla-datos td {
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid #f0f0f0;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tabla-datos tbody tr { cursor: pointer; transition: background 0.1s ease; }
+.tabla-datos tbody tr:nth-child(even) { background: #fafaf8; }
+.tabla-datos tbody tr:hover,
+.tabla-datos tbody tr:focus { background: #f3ede2; outline: none; }
+.modal-pie { margin: 0; padding: 0.6rem 1.2rem; font-size: 0.8rem; color: #666; border-top: 1px solid #eee; }

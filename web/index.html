@@ -15,8 +15,8 @@
     <div>
       <span id="estado-carga">Cargando…</span>
       <a class="boton-cabecera" href="formulario.html">+ Nuevo elemento</a>
+      <button id="btn-ver-tabla" class="boton-cabecera" type="button">Ver tabla</button>
       <a class="boton-cabecera" href="importar.html">Importar / Exportar</a>
-      <button id="btn-tema" type="button" title="Cambiar a modo oscuro (prueba)">🌙</button>
       <button id="btn-logout">Salir</button>
     </div>
   </header>
@@ -45,6 +45,7 @@
         <div class="cuerpo-seccion">
           <div id="filtro-tipologia-grupos"></div>
           <p class="ayuda">El color indica el periodo; si tiene varios, el círculo se reparte entre ellos.</p>
+          <button id="btn-ver-tabla-yacimientos" type="button" class="enlace-tabla">Ver todos los yacimientos en tabla ↗</button>
         </div>
       </section>
 
@@ -75,27 +76,15 @@
       iniciarCapaBase,
       iniciarCapasReferencia,
     } from "./src/filtros.js";
+    import { iniciarTablaDatos } from "./src/tablaDatos.js";
 
-    // --- Prueba: secciones plegables de la columna izquierda ---
+    iniciarTablaDatos();
+
+    // --- Secciones plegables de la columna izquierda ---
     for (const seccion of document.querySelectorAll(".seccion-filtro")) {
       const titulo = seccion.querySelector(".titulo-seccion");
       titulo.addEventListener("click", () => seccion.classList.toggle("colapsada"));
     }
-
-    // --- Prueba: modo oscuro opcional (se recuerda en este navegador) ---
-    const btnTema = document.getElementById("btn-tema");
-    const TEMA_GUARDADO = "patrimonio_tema";
-    function aplicarTema(tema) {
-      document.documentElement.dataset.tema = tema;
-      btnTema.textContent = tema === "oscuro" ? "☀️" : "🌙";
-      btnTema.title = tema === "oscuro" ? "Cambiar a modo claro (prueba)" : "Cambiar a modo oscuro (prueba)";
-    }
-    aplicarTema(localStorage.getItem(TEMA_GUARDADO) || "claro");
-    btnTema.addEventListener("click", () => {
-      const nuevo = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
-      localStorage.setItem(TEMA_GUARDADO, nuevo);
-      aplicarTema(nuevo);
-    });
 
     const sesion = await exigirSesion();
     if (sesion) {

@@ -480,6 +480,13 @@ export function aplicarFiltroTipologia(valor) {
   aplicarFiltros();
 }
 
+// Para la vista de tabla ("ver como Excel"): todos los elementos
+// cargados, tal cual vienen de v_mapa_patrimonio (id, categoria, nombre,
+// clasificacion, grado_conservacion, grado_proteccion, descripcion).
+export function obtenerElementosParaTabla() {
+  return entradas.map((e) => e.registro);
+}
+
 // Para el desplegable de sugerencias de busqueda: devuelve hasta
 // "maximo" coincidencias con nombre + categoria + id.
 export function buscarSugerencias(texto, maximo = 8) {
