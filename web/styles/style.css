@@ -131,16 +131,17 @@ body {
 }
 .panel-filtros h2 {
   font-size: 0.8rem;
-  margin: 1.5rem 0 0.6rem 0;
+  margin: 0 0 0.6rem 0;
   padding-bottom: 0.35rem;
   color: #8B4513;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border-bottom: 2px solid #f0e6da;
 }
-.panel-filtros h2:first-child { margin-top: 0; }
 
 /* --- Prueba: secciones plegables --- */
+.seccion-filtro { margin-bottom: 1.1rem; }
+.seccion-filtro:last-child { margin-bottom: 0; }
 .titulo-seccion {
   display: flex;
   justify-content: space-between;
