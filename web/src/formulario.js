@@ -5,6 +5,8 @@ import {
   CAMPOS_POR_CATEGORIA,
   CATEGORIAS_VISIBLES,
 } from "./categorias.js";
+import { crearMiniMapa } from "./miniMapa.js";
+import { convertirAUtm, convertirDeUtm, formatoUtm } from "./utm.js";
 
 const parametros = new URLSearchParams(window.location.search);
 const idEdicion = parametros.get("id") ? Number(parametros.get("id")) : null;
@@ -34,7 +36,7 @@ export async function iniciarFormulario() {
     selectCategoria.appendChild(opcion);
   }
 
-  iniciarMiniMapa();
+  await iniciarMiniMapa();
 
   if (categoriaInicial) {
     selectCategoria.value = categoriaInicial;
@@ -56,39 +58,42 @@ export async function iniciarFormulario() {
   document.getElementById("btn-borrar").addEventListener("click", borrar);
 }
 
-function iniciarMiniMapa() {
-  mapaMini = L.map("mapa-mini").setView([42.0, -1.65], 14);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap",
-  }).addTo(mapaMini);
+async function iniciarMiniMapa() {
+  mapaMini = await crearMiniMapa("mapa-mini");
 
   mapaMini.on("click", (evento) => {
     colocarMarcador(evento.latlng.lat, evento.latlng.lng);
   });
 
-  // Tambien se puede escribir la latitud/longitud a mano (mas facil
-  // para quien ya tiene las coordenadas, sin tener que buscar el punto
-  // exacto en el mapa). Al escribir las dos, el marcador se mueve solo.
-  const campoLat = document.getElementById("lat");
-  const campoLng = document.getElementById("lng");
+  // Tambien se pueden escribir las coordenadas UTM a mano (mas facil
+  // para quien ya las tiene, sin tener que buscar el punto exacto en
+  // el mapa). Al escribir las dos, el marcador se mueve solo.
+  const campoX = document.getElementById("utm_x");
+  const campoY = document.getElementById("utm_y");
   const sincronizarDesdeCampos = () => {
-    const lat = parseFloat(campoLat.value);
-    const lng = parseFloat(campoLng.value);
-    if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+    const x = parseFloat(campoX.value);
+    const y = parseFloat(campoY.value);
+    if (Number.isNaN(x) || Number.isNaN(y)) return;
+    const { lat, lng } = convertirDeUtm(x, y);
     colocarMarcador(lat, lng);
-    mapaMini.setView([lat, lng], 16);
+    mapaMini.setView([lat, lng], 17);
   };
-  campoLat.addEventListener("change", sincronizarDesdeCampos);
-  campoLng.addEventListener("change", sincronizarDesdeCampos);
+  campoX.addEventListener("change", sincronizarDesdeCampos);
+  campoY.addEventListener("change", sincronizarDesdeCampos);
 }
 
 function colocarMarcador(lat, lng) {
   if (marcador) mapaMini.removeLayer(marcador);
   marcador = L.marker([lat, lng]).addTo(mapaMini);
+  // lat/lng (decimal) son los que se guardan de verdad en la base de
+  // datos; el usuario solo ve y escribe los campos UTM.
   document.getElementById("lat").value = lat.toFixed(6);
   document.getElementById("lng").value = lng.toFixed(6);
+  const utm = convertirAUtm(lat, lng);
+  document.getElementById("utm_x").value = Math.round(utm.x);
+  document.getElementById("utm_y").value = Math.round(utm.y);
   document.getElementById("ayuda-coordenadas").textContent =
-    `Coordenadas elegidas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    `Coordenadas elegidas: ${formatoUtm(lat, lng)}`;
 }
 
 function renderizarCampos(categoria) {
@@ -255,7 +260,7 @@ async function cargarElementoExistente(categoria, id) {
   }
 
   if (data.lat != null && data.lng != null) {
-    mapaMini.setView([data.lat, data.lng], 16);
+    mapaMini.setView([data.lat, data.lng], 17);
     colocarMarcador(data.lat, data.lng);
   }
 }

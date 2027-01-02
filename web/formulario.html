@@ -43,15 +43,18 @@
       <div id="campos-especificos"></div>
 
       <div class="campo">
-        <label>Ubicación (pulsa en el mapa o escribe las coordenadas)</label>
+        <label>Ubicación (pulsa en el mapa o escribe las coordenadas UTM)</label>
         <div id="mapa-mini"></div>
         <p id="ayuda-coordenadas" class="ayuda">Sin coordenadas todavía.</p>
         <div class="campo-coordenadas">
-          <label for="lat">Latitud</label>
-          <input type="number" id="lat" step="any" placeholder="42.012345" />
-          <label for="lng">Longitud</label>
-          <input type="number" id="lng" step="any" placeholder="-1.666666" />
+          <label for="utm_x">UTM X (m)</label>
+          <input type="number" id="utm_x" step="1" placeholder="614424" />
+          <label for="utm_y">UTM Y (m)</label>
+          <input type="number" id="utm_y" step="1" placeholder="4648840" />
         </div>
+        <p class="ayuda">Huso 30N (ETRS89), el mismo que usa IDENA.</p>
+        <input type="hidden" id="lat" />
+        <input type="hidden" id="lng" />
       </div>
 
       <div class="botones-formulario">

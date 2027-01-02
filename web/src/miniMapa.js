@@ -1,0 +1,45 @@
+// Mini-mapa reutilizado en el formulario de alta/edicion y en la
+// ficha: mismo contorno del termino municipal, mismas capas de
+// habitats y el mismo encuadre inicial que el mapa grande, para que
+// el usuario vea siempre el mismo contexto este donde este.
+import { LIMITES_MUNICIPIO_ABLITAS, MARGEN_ENCUADRE_INICIAL } from "./mapa.js";
+
+const CAPAS_DE_CONTEXTO = [
+  { archivo: "data/limite_municipal.geojson", estilo: { color: "#B71C1C", weight: 3, fill: false } },
+  {
+    archivo: "data/habitats_prioritarios.geojson",
+    estilo: { color: "#1B5E20", weight: 1, fillColor: "#2E7D32", fillOpacity: 0.35 },
+  },
+  {
+    archivo: "data/habitats_interes.geojson",
+    estilo: { color: "#01579B", weight: 1, fillColor: "#0288D1", fillOpacity: 0.25 },
+  },
+];
+
+export async function crearMiniMapa(idContenedor) {
+  const mapa = L.map(idContenedor).fitBounds(LIMITES_MUNICIPIO_ABLITAS, { padding: MARGEN_ENCUADRE_INICIAL });
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap",
+  }).addTo(mapa);
+
+  await Promise.all(
+    CAPAS_DE_CONTEXTO.map(async ({ archivo, estilo }) => {
+      try {
+        const respuesta = await fetch(archivo);
+        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+        const geojson = await respuesta.json();
+        L.geoJSON(geojson, { style: estilo }).addTo(mapa);
+      } catch (error) {
+        console.error(`No se ha podido cargar la capa de contexto (${archivo}):`, error);
+      }
+    })
+  );
+
+  // Mismo arreglo que en el mapa grande: el contenedor puede no tener
+  // aun su tamano final cuando Leaflet calcula los tiles a cargar.
+  requestAnimationFrame(() => mapa.invalidateSize());
+  setTimeout(() => mapa.invalidateSize(), 300);
+
+  return mapa;
+}

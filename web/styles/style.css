@@ -234,6 +234,18 @@ body {
 .boton-peligro:hover { background: #7f0017 !important; }
 .mensaje-formulario { font-size: 0.9rem; color: #444; min-height: 1.2em; }
 
+.boton-copiar {
+  margin-left: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #8B4513;
+  border-radius: 5px;
+  background: white;
+  color: #8B4513;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.boton-copiar:hover { background: #8B4513; color: white; }
+
 /* --- Ficha individual --- */
 .tarjeta-ficha {
   background: white;

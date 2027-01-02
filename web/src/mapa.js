@@ -5,14 +5,14 @@ import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
 // mapa al abrir la pagina. Un solo numero para los dos sitios donde se
 // usa (el encuadre de partida y el encuadre final, una vez cargados
 // los datos de verdad) para que no se note ningun salto entre los dos.
-const MARGEN_ENCUADRE_INICIAL = [10, 10];
+export const MARGEN_ENCUADRE_INICIAL = [10, 10];
 
 // Rectangulo (esquina suroeste, esquina noreste) que rodea todo el
 // termino municipal de Ablitas, calculado a partir de
 // data/limite_municipal.geojson. Se usa como encuadre de partida,
 // antes incluso de haber cargado ese fichero, para que el mapa no
 // empiece centrado en el pueblo y luego "salte" al encuadre final.
-const LIMITES_MUNICIPIO_ABLITAS = [
+export const LIMITES_MUNICIPIO_ABLITAS = [
   [41.90989372, -1.660506403],
   [42.016670631, -1.49884872],
 ];

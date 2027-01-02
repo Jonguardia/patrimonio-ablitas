@@ -2,6 +2,7 @@ import { supabase } from "./supabaseClient.js";
 import { ETIQUETA_POR_CATEGORIA, CAMPOS_POR_CATEGORIA } from "./categorias.js";
 import { generarPdfFicha } from "./pdfFicha.js";
 import { formatoUtm } from "./utm.js";
+import { crearMiniMapa } from "./miniMapa.js";
 
 const parametros = new URLSearchParams(window.location.search);
 const categoria = parametros.get("categoria");
@@ -49,7 +50,7 @@ export async function iniciarFicha() {
   }
 
   datosActuales = data;
-  renderizar(data);
+  await renderizar(data);
 
   document.getElementById("enlace-editar").href = `formulario.html?categoria=${categoria}&id=${id}`;
   document.getElementById("btn-pdf").addEventListener("click", () => {
@@ -57,7 +58,7 @@ export async function iniciarFicha() {
   });
 }
 
-function renderizar(data) {
+async function renderizar(data) {
   document.getElementById("titulo-ficha").textContent = data.nombre || "(sin nombre)";
   document.getElementById("subtitulo-ficha").textContent = ETIQUETA_POR_CATEGORIA[categoria] || categoria;
 
@@ -86,23 +87,31 @@ function renderizar(data) {
     const dt = document.createElement("dt");
     dt.textContent = ETIQUETAS_CAMPO[clave] || clave;
     const dd = document.createElement("dd");
-    dd.textContent = typeof valor === "boolean" ? (valor ? "Sí" : "No") : String(valor);
+    if (clave === "coordenadas_utm") {
+      const texto = document.createElement("span");
+      texto.textContent = valor;
+      const botonCopiar = document.createElement("button");
+      botonCopiar.type = "button";
+      botonCopiar.className = "boton-copiar";
+      botonCopiar.textContent = "Copiar";
+      botonCopiar.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(valor);
+        botonCopiar.textContent = "¡Copiado!";
+        setTimeout(() => (botonCopiar.textContent = "Copiar"), 1500);
+      });
+      dd.appendChild(texto);
+      dd.appendChild(botonCopiar);
+    } else {
+      dd.textContent = typeof valor === "boolean" ? (valor ? "Sí" : "No") : String(valor);
+    }
     dl.appendChild(dt);
     dl.appendChild(dd);
   }
 
   if (data.lat != null && data.lng != null) {
-    const mapaMini = L.map("mapa-ficha").setView([data.lat, data.lng], 17);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
-      maxZoom: 19,
-    }).addTo(mapaMini);
+    const mapaMini = await crearMiniMapa("mapa-ficha");
+    mapaMini.setView([data.lat, data.lng], 17);
     L.marker([data.lat, data.lng]).addTo(mapaMini);
-    // El contenedor puede no tener aun su tamano final cuando Leaflet
-    // calcula los tiles a cargar (se veia como una imagen pequena y a
-    // trozos); forzamos un recalculo para que se vea bien del todo.
-    requestAnimationFrame(() => mapaMini.invalidateSize());
-    setTimeout(() => mapaMini.invalidateSize(), 300);
   } else {
     document.getElementById("mapa-ficha").textContent = "Este elemento no tiene coordenadas registradas.";
   }
