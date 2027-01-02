@@ -1,6 +1,22 @@
 import { supabase } from "./supabaseClient.js";
 import { CATEGORIAS_VISIBLES, ETIQUETA_POR_CATEGORIA } from "./categorias.js";
 
+// Margen (en pixeles) alrededor del limite municipal al encuadrar el
+// mapa al abrir la pagina. Un solo numero para los dos sitios donde se
+// usa (el encuadre de partida y el encuadre final, una vez cargados
+// los datos de verdad) para que no se note ningun salto entre los dos.
+const MARGEN_ENCUADRE_INICIAL = [10, 10];
+
+// Rectangulo (esquina suroeste, esquina noreste) que rodea todo el
+// termino municipal de Ablitas, calculado a partir de
+// data/limite_municipal.geojson. Se usa como encuadre de partida,
+// antes incluso de haber cargado ese fichero, para que el mapa no
+// empiece centrado en el pueblo y luego "salte" al encuadre final.
+const LIMITES_MUNICIPIO_ABLITAS = [
+  [41.90989372, -1.660506403],
+  [42.016670631, -1.49884872],
+];
+
 // Colores por categoria, para distinguir en el mapa
 const ESTILO_POR_CATEGORIA = {
   arqueologico: { color: "#8B4513", radius: 6 },
@@ -60,13 +76,7 @@ export async function iniciarMapa() {
   // y al terminar de cargar los datos el mapa saltaba/se recolocaba al
   // encuadre final (se notaba un "salto" hacia la izquierda). Empezando
   // ya con este mismo rectangulo, ese salto desaparece.
-  mapa = L.map("mapa").fitBounds(
-    [
-      [41.90989372, -1.660506403],
-      [42.016670631, -1.49884872],
-    ],
-    { padding: [20, 20] }
-  );
+  mapa = L.map("mapa").fitBounds(LIMITES_MUNICIPIO_ABLITAS, { padding: MARGEN_ENCUADRE_INICIAL });
 
   // --- Capas base (se eligen con botones en la columna izquierda, no
   // con el control flotante de Leaflet: es mas intuitivo para alguien
@@ -121,7 +131,7 @@ export async function iniciarMapa() {
   // de respaldo del setView de arriba.
   if (capasReferencia.limite_municipal) {
     setTimeout(() => {
-      mapa.fitBounds(capasReferencia.limite_municipal.getBounds(), { padding: [10, 10] });
+      mapa.fitBounds(capasReferencia.limite_municipal.getBounds(), { padding: MARGEN_ENCUADRE_INICIAL });
     }, 320);
   }
 }
