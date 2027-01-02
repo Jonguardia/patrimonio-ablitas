@@ -6,6 +6,7 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
+"\"Volver al mapa\" ahora sale a los dos lados (izquierda y derecha) de la cabecera en la ficha, el formulario y la pantalla de importar/exportar, con el título centrado en medio.",
       "Arreglo: el botón de descarga del propio visor de PDF del navegador le ponía al archivo un nombre suelto en vez del nombre del elemento (limitación del navegador); ahora junto al botón \"Descargar PDF\" aparece también un enlace de descarga directa con el nombre correcto.",
       "Arreglo: el nombre del archivo del PDF quitaba las tildes sustituyéndolas por \"_\" (ej. \"voland_n\" en vez de \"volandin\"); ahora solo se quita el acento, sin añadir guiones de más.",
       "Al descargar el PDF de la ficha, ahora se abre primero en una pestaña para revisarlo (visor de PDF del navegador), en vez de descargarse directamente.",
