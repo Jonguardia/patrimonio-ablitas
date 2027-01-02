@@ -17,16 +17,32 @@ export const LIMITES_MUNICIPIO_ABLITAS = [
   [42.016670631, -1.49884872],
 ];
 
-// Colores por categoria, para distinguir en el mapa
-const ESTILO_POR_CATEGORIA = {
-  arqueologico: { color: "#8B4513", radius: 6 },
-  religioso: { color: "#6A0DAD", radius: 7 },
-  civil: { color: "#1E88E5", radius: 7 },
-  industrial: { color: "#757575", radius: 7 },
-  natural: { color: "#2E7D32", radius: 7 },
-  turistico: { color: "#F9A825", radius: 7 },
-  equipamiento: { color: "#D81B60", radius: 7 },
+// Colores y forma por categoria, para distinguir en el mapa (la forma
+// ayuda a quien tenga dificultad para distinguir colores: no todo
+// depende del color).
+export const ESTILO_POR_CATEGORIA = {
+  arqueologico: { color: "#8B4513", radius: 6, forma: "circulo" },
+  religioso: { color: "#6A0DAD", radius: 7, forma: "triangulo" },
+  civil: { color: "#1E88E5", radius: 7, forma: "cuadrado" },
+  industrial: { color: "#757575", radius: 7, forma: "circulo" },
+  natural: { color: "#2E7D32", radius: 7, forma: "circulo" },
+  turistico: { color: "#F9A825", radius: 7, forma: "circulo" },
+  equipamiento: { color: "#D81B60", radius: 7, forma: "circulo" },
 };
+
+// Construye el SVG de una forma (circulo/triangulo/cuadrado) de un color,
+// usado tanto para el icono del mapa como para la muestra del filtro.
+export function svgForma(forma, color, tamano = 14) {
+  const mitad = tamano / 2;
+  switch (forma) {
+    case "triangulo":
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${tamano}" height="${tamano}" viewBox="0 0 ${tamano} ${tamano}"><polygon points="${mitad},1 ${tamano - 1},${tamano - 1} 1,${tamano - 1}" fill="${color}" stroke="#333" stroke-width="1"/></svg>`;
+    case "cuadrado":
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${tamano}" height="${tamano}" viewBox="0 0 ${tamano} ${tamano}"><rect x="1" y="1" width="${tamano - 2}" height="${tamano - 2}" fill="${color}" stroke="#333" stroke-width="1"/></svg>`;
+    default:
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${tamano}" height="${tamano}" viewBox="0 0 ${tamano} ${tamano}"><circle cx="${mitad}" cy="${mitad}" r="${mitad - 1}" fill="${color}" stroke="#333" stroke-width="1"/></svg>`;
+  }
+}
 
 let mapa;
 let capasPorCategoria = {}; // categoria -> L.layerGroup (anadido al mapa)
@@ -219,20 +235,35 @@ async function cargarDatos() {
   entradas = [];
   for (const registro of data) {
     if (!registro.geom) continue; // sin coordenadas (ej. Estandarte Gamazada)
-    const estilo = ESTILO_POR_CATEGORIA[registro.categoria] || { color: "#000", radius: 6 };
+    const estilo = ESTILO_POR_CATEGORIA[registro.categoria] || { color: "#000", radius: 6, forma: "circulo" };
     const esYacimiento = registro.categoria === "arqueologico";
+    const formaDistinta = !esYacimiento && estilo.forma !== "circulo";
 
     const capa = L.geoJSON(registro.geom, {
-      pointToLayer: (_, latlng) =>
-        esYacimiento
-          ? L.marker(latlng, { pane: "capaElementos", icon: iconoYacimiento(registro.clasificacion) })
-          : L.circleMarker(latlng, {
-              pane: "capaElementos",
-              radius: estilo.radius,
-              color: estilo.color,
-              fillColor: estilo.color,
-              fillOpacity: 0.8,
+      pointToLayer: (_, latlng) => {
+        if (esYacimiento) {
+          return L.marker(latlng, { pane: "capaElementos", icon: iconoYacimiento(registro.clasificacion) });
+        }
+        if (formaDistinta) {
+          const tamano = estilo.radius * 2;
+          return L.marker(latlng, {
+            pane: "capaElementos",
+            icon: L.divIcon({
+              html: svgForma(estilo.forma, estilo.color, tamano),
+              className: "icono-categoria",
+              iconSize: [tamano, tamano],
+              iconAnchor: [tamano / 2, tamano / 2],
             }),
+          });
+        }
+        return L.circleMarker(latlng, {
+          pane: "capaElementos",
+          radius: estilo.radius,
+          color: estilo.color,
+          fillColor: estilo.color,
+          fillOpacity: 0.8,
+        });
+      },
       style: { pane: "capaElementos", color: estilo.color, weight: 2, fillOpacity: 0.3 },
     });
 

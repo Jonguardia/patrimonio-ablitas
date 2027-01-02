@@ -6,6 +6,8 @@ import {
   CAPAS_REFERENCIA_DEFS,
   alternarCapaBase,
   alternarCapaReferencia,
+  ESTILO_POR_CATEGORIA,
+  svgForma,
 } from "./mapa.js";
 
 const ETIQUETAS = {
@@ -32,7 +34,15 @@ export function iniciarFiltros() {
     checkbox.dataset.categoria = categoria;
     checkbox.addEventListener("change", () => alternarCategoria(categoria, checkbox.checked));
 
+    // Misma forma y color que los marcadores de esa categoria en el
+    // mapa, para que de un vistazo se sepa que icono buscar.
+    const estilo = ESTILO_POR_CATEGORIA[categoria];
+    const muestraForma = document.createElement("span");
+    muestraForma.className = "muestra-forma";
+    if (estilo) muestraForma.innerHTML = svgForma(estilo.forma, estilo.color, 14);
+
     etiqueta.appendChild(checkbox);
+    etiqueta.appendChild(muestraForma);
     etiqueta.append(" " + (ETIQUETAS[categoria] || categoria));
     contenedor.appendChild(etiqueta);
   }

@@ -139,6 +139,33 @@ body {
   border-bottom: 2px solid #f0e6da;
 }
 .panel-filtros h2:first-child { margin-top: 0; }
+
+/* --- Prueba: secciones plegables --- */
+.titulo-seccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+.titulo-seccion:hover { color: #6a3410; }
+.flecha-seccion { font-size: 0.7rem; transition: transform 0.15s ease; }
+.seccion-filtro.colapsada .cuerpo-seccion { display: none; }
+.seccion-filtro.colapsada .flecha-seccion { transform: rotate(-90deg); }
+
+/* --- Prueba: modo oscuro (boton de la luna en la cabecera) --- */
+html[data-tema="oscuro"] body { background: #1b1b1b; color: #e8e8e8; }
+html[data-tema="oscuro"] .panel-filtros { background: #242424; border-right-color: #3a3a3a; }
+html[data-tema="oscuro"] .panel-filtros h2 { color: #e0b089; border-bottom-color: #3a3a3a; }
+html[data-tema="oscuro"] .filtro-item:hover { background: #333; }
+html[data-tema="oscuro"] .titulo-seccion:hover { color: #f0c39c; }
+html[data-tema="oscuro"] #buscador,
+html[data-tema="oscuro"] .sugerencias-busqueda { background: #2e2e2e; color: #eee; border-color: #444; }
+html[data-tema="oscuro"] .sugerencias-busqueda li { border-bottom-color: #3a3a3a; }
+html[data-tema="oscuro"] .sugerencias-busqueda li:hover { background: #3a3a3a; }
+html[data-tema="oscuro"] .ayuda { color: #999; }
+html[data-tema="oscuro"] .muestra-color,
+html[data-tema="oscuro"] .muestra-forma svg { filter: brightness(1.15); }
 .filtro-item {
   display: flex;
   align-items: center;
@@ -159,12 +186,14 @@ body {
   border: 1px solid rgba(0,0,0,0.25);
   flex-shrink: 0;
 }
+.muestra-forma { display: inline-flex; flex-shrink: 0; }
+.muestra-forma svg { display: block; }
 
 #mapa { flex: 1; }
 
 /* Icono SVG de los yacimientos (circulo o "tarta" por periodo): quita
    el fondo blanco y el borde que Leaflet pone por defecto a los iconos. */
-.icono-yacimiento { background: transparent; border: none; }
+.icono-yacimiento, .icono-categoria { background: transparent; border: none; }
 
 .ficha-popup h3 { margin: 0 0 0.3rem 0; }
 .ficha-popup p { margin: 0.2rem 0; font-size: 0.85rem; }

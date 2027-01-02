@@ -16,33 +16,51 @@
       <span id="estado-carga">Cargando…</span>
       <a class="boton-cabecera" href="formulario.html">+ Nuevo elemento</a>
       <a class="boton-cabecera" href="importar.html">Importar / Exportar</a>
+      <button id="btn-tema" type="button" title="Cambiar a modo oscuro (prueba)">🌙</button>
       <button id="btn-logout">Salir</button>
     </div>
   </header>
 
   <div class="contenido">
     <aside class="panel-filtros">
-      <h2>Buscar</h2>
-      <div class="buscador-envoltorio">
-        <input type="search" id="buscador" placeholder="Buscar por nombre…" autocomplete="off" />
-        <ul id="sugerencias-busqueda" class="sugerencias-busqueda" hidden></ul>
-      </div>
+      <section class="seccion-filtro">
+        <h2 class="titulo-seccion">Buscar<span class="flecha-seccion">▾</span></h2>
+        <div class="cuerpo-seccion">
+          <div class="buscador-envoltorio">
+            <input type="search" id="buscador" placeholder="Buscar por nombre…" autocomplete="off" />
+            <ul id="sugerencias-busqueda" class="sugerencias-busqueda" hidden></ul>
+          </div>
+        </div>
+      </section>
 
-      <h2>Filtros</h2>
-      <div id="filtros"></div>
+      <section class="seccion-filtro">
+        <h2 class="titulo-seccion">Filtros<span class="flecha-seccion">▾</span></h2>
+        <div class="cuerpo-seccion">
+          <div id="filtros"></div>
+        </div>
+      </section>
 
-      <h2>Tipo de yacimiento arqueológico</h2>
-      <div id="filtro-tipologia-grupos"></div>
-      <p class="ayuda">
-        El color del punto en el mapa indica el periodo. Si un yacimiento tiene varios a la vez
-        (ej. Romano y Edad Media), se ve como un círculo repartido entre esos colores.
-      </p>
+      <section class="seccion-filtro">
+        <h2 class="titulo-seccion">Tipo de yacimiento arqueológico<span class="flecha-seccion">▾</span></h2>
+        <div class="cuerpo-seccion">
+          <div id="filtro-tipologia-grupos"></div>
+          <p class="ayuda">El color indica el periodo; si tiene varios, el círculo se reparte entre ellos.</p>
+        </div>
+      </section>
 
-      <h2>Mapa base</h2>
-      <div id="filtro-capa-base"></div>
+      <section class="seccion-filtro">
+        <h2 class="titulo-seccion">Mapa base<span class="flecha-seccion">▾</span></h2>
+        <div class="cuerpo-seccion">
+          <div id="filtro-capa-base"></div>
+        </div>
+      </section>
 
-      <h2>Capas de referencia</h2>
-      <div id="filtro-capas-referencia"></div>
+      <section class="seccion-filtro">
+        <h2 class="titulo-seccion">Capas de referencia<span class="flecha-seccion">▾</span></h2>
+        <div class="cuerpo-seccion">
+          <div id="filtro-capas-referencia"></div>
+        </div>
+      </section>
     </aside>
     <main id="mapa"></main>
   </div>
@@ -57,6 +75,27 @@
       iniciarCapaBase,
       iniciarCapasReferencia,
     } from "./src/filtros.js";
+
+    // --- Prueba: secciones plegables de la columna izquierda ---
+    for (const seccion of document.querySelectorAll(".seccion-filtro")) {
+      const titulo = seccion.querySelector(".titulo-seccion");
+      titulo.addEventListener("click", () => seccion.classList.toggle("colapsada"));
+    }
+
+    // --- Prueba: modo oscuro opcional (se recuerda en este navegador) ---
+    const btnTema = document.getElementById("btn-tema");
+    const TEMA_GUARDADO = "patrimonio_tema";
+    function aplicarTema(tema) {
+      document.documentElement.dataset.tema = tema;
+      btnTema.textContent = tema === "oscuro" ? "☀️" : "🌙";
+      btnTema.title = tema === "oscuro" ? "Cambiar a modo claro (prueba)" : "Cambiar a modo oscuro (prueba)";
+    }
+    aplicarTema(localStorage.getItem(TEMA_GUARDADO) || "claro");
+    btnTema.addEventListener("click", () => {
+      const nuevo = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
+      localStorage.setItem(TEMA_GUARDADO, nuevo);
+      aplicarTema(nuevo);
+    });
 
     const sesion = await exigirSesion();
     if (sesion) {
