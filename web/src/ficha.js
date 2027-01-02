@@ -35,6 +35,7 @@ const ETIQUETAS_CAMPO = {
 };
 
 let datosActuales = null;
+let mapaMiniActual = null;
 
 export async function iniciarFicha() {
   if (!categoria || !id) {
@@ -72,6 +73,27 @@ export async function iniciarFicha() {
   });
 }
 
+// Espera a que el mapa este quieto (sin animacion pendiente) y con los
+// tiles ya cargados, para no capturar una imagen a mitad de transicion
+// (eso era lo que hacia que la foto del PDF saliera con el encuadre
+// equivocado: muy alejada, no el de 300 m que se ve en pantalla).
+function esperarMapaAsentado(mapaLeaflet) {
+  if (!mapaLeaflet) return Promise.resolve();
+  mapaLeaflet.invalidateSize();
+  const capa = mapaLeaflet.capaBaseOsm;
+  if (!capa || typeof capa.isLoading !== "function" || !capa.isLoading()) {
+    // Si no se puede saber si esta cargando, damos un margen fijo
+    // corto en vez de capturar al instante.
+    return new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  return new Promise((resolve) => {
+    capa.once("load", resolve);
+    // Red lenta o tile que nunca "carga" del todo: no bloquear el PDF
+    // indefinidamente.
+    setTimeout(resolve, 2500);
+  });
+}
+
 // Convierte el mini-mapa de la ficha (tal cual se ve, con el marcador)
 // en una imagen, para poder incluirla en el PDF. Usa html2canvas,
 // cargado como <script> global en ficha.html. Si no esta disponible o
@@ -84,6 +106,7 @@ async function capturarMapaFicha() {
   // mientras se hace la captura, para que en el PDF solo salga el mapa.
   contenedor.classList.add("capturando-pdf");
   try {
+    await esperarMapaAsentado(mapaMiniActual);
     // "scale" limitado: en pantallas de alta densidad (movil, portatiles
     // modernos) el devicePixelRatio puede ser 2 o 3, y sin tope
     // html2canvas genera una imagen varias veces mas grande de lo que
@@ -161,12 +184,17 @@ async function renderizar(data) {
 
   if (data.lat != null && data.lng != null) {
     const mapaMini = await crearMiniMapa("mapa-ficha");
+    mapaMiniActual = mapaMini;
     // Antes se hacia setView(..., 17): quedaba demasiado pegado al
     // punto y no se veia nada de alrededor. Encuadramos una zona de
     // 300 m en torno al elemento, con un margen visual (padding), para
-    // que se vea con mas contexto.
+    // que se vea con mas contexto. Sin animacion (animate:false): con
+    // la animacion, si se pedia el PDF justo al entrar en la ficha, la
+    // foto del mapa podia capturarse a mitad de la transicion de zoom
+    // (el mapa se veia "movido"/muy alejado en el PDF, no el encuadre
+    // final que se ve en pantalla).
     const centro = L.latLng(data.lat, data.lng);
-    mapaMini.fitBounds(centro.toBounds(300), { padding: [24, 24] });
+    mapaMini.fitBounds(centro.toBounds(300), { padding: [24, 24], animate: false });
     L.marker(centro, { icon: iconoMarcadorSeleccion() }).addTo(mapaMini);
 
     // "Ir a": enlace a Google Maps con la ruta desde el Ayuntamiento de

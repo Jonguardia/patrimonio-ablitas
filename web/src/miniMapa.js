@@ -20,13 +20,17 @@ export async function crearMiniMapa(idContenedor) {
   const mapa = L.map(idContenedor).fitBounds(LIMITES_MUNICIPIO_ABLITAS, { padding: MARGEN_ENCUADRE_INICIAL });
   agregarBotonCentrar(mapa);
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  const capaBase = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",
     // Los tiles de OSM sí mandan cabeceras CORS: con esto, html2canvas
     // puede capturar el mapa como imagen (para el PDF de la ficha) sin
     // que el lienzo quede "manchado" (tainted) por imagenes de otro origen.
     crossOrigin: true,
   }).addTo(mapa);
+  // Referencia util para quien necesite saber cuando han terminado de
+  // cargar los tiles (ej. antes de capturar el mapa como imagen para
+  // el PDF, para no hacerlo a mitad de carga).
+  mapa.capaBaseOsm = capaBase;
 
   await Promise.all(
     CAPAS_DE_CONTEXTO.map(async ({ archivo, estilo }) => {

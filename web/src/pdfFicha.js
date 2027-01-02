@@ -14,6 +14,11 @@ import { LOGO_GOBIERNO_NAVARRA_DATAURL } from "./logoGobiernoNavarra.js";
 // tabla, con un formato legible en vez del texto ISO tal cual.
 const CAMPOS_FECHA = new Set(["creado_en", "modificado_en"]);
 
+// coordenada_x/coordenada_y llegan ya formateadas para la ficha en
+// pantalla con un " m" al final (ej. "614423,94 m"); en el PDF se
+// quita, queda mas limpio en la tabla.
+const CAMPOS_SIN_UNIDAD_PDF = new Set(["coordenada_x", "coordenada_y"]);
+
 export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen }) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
@@ -58,7 +63,8 @@ export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen }
       filasFecha.push([etiqueta, formatoFechaLegible(valor)]);
       continue;
     }
-    const texto = typeof valor === "boolean" ? (valor ? "Sí" : "No") : String(valor);
+    let texto = typeof valor === "boolean" ? (valor ? "Sí" : "No") : String(valor);
+    if (CAMPOS_SIN_UNIDAD_PDF.has(clave)) texto = texto.replace(/\s*m$/, "");
     filasNormales.push([etiqueta, texto]);
   }
 
