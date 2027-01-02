@@ -54,7 +54,19 @@ const gruposTipologiaActivos = {};
 for (const grupo of GRUPOS_TIPOLOGIA) gruposTipologiaActivos[grupo.id] = true;
 
 export async function iniciarMapa() {
-  mapa = L.map("mapa").setView([42.0, -1.65], 13); // centro aproximado de Ablitas
+  // Encuadre de partida: el rectangulo que rodea todo el termino
+  // municipal (calculado una vez a partir de limite_municipal.geojson).
+  // Antes aqui habia un "setView" a un punto fijo del centro del pueblo,
+  // y al terminar de cargar los datos el mapa saltaba/se recolocaba al
+  // encuadre final (se notaba un "salto" hacia la izquierda). Empezando
+  // ya con este mismo rectangulo, ese salto desaparece.
+  mapa = L.map("mapa").fitBounds(
+    [
+      [41.90989372, -1.660506403],
+      [42.016670631, -1.49884872],
+    ],
+    { padding: [20, 20] }
+  );
 
   // --- Capas base (se eligen con botones en la columna izquierda, no
   // con el control flotante de Leaflet: es mas intuitivo para alguien
