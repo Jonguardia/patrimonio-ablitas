@@ -75,13 +75,17 @@ export function svgForma(forma, color, tamano = 14) {
 // otros elementos azules de la web (periodos, enlaces...). Se usa uno
 // propio, en rojo bien visible, en vez del PNG por defecto.
 export function iconoMarcadorSeleccion() {
-  const ancho = 30;
-  const alto = 42;
+  // Forma clasica de "chincheta" de mapa (la misma silueta que usan
+  // Google Maps y la mayoria de apps de mapas), en rojo. El viewBox
+  // 384x512 y la silueta son los del icono "map-marker" (muy extendido,
+  // de uso libre); el circulo blanco se dibuja aparte encima.
+  const ancho = 28;
+  const alto = Math.round(ancho * (512 / 384) * 10) / 10;
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 30 42">
-      <path d="M15 0C6.7 0 0 6.7 0 15c0 10.5 12.2 24.4 14.2 26.6.4.5 1.2.5 1.6 0C17.8 39.4 30 25.5 30 15 30 6.7 23.3 0 15 0z"
-            fill="#D32F2F" stroke="#7A1313" stroke-width="1.5"/>
-      <circle cx="15" cy="15" r="6.5" fill="#fff"/>
+    <svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 384 512">
+      <path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0z"
+            fill="#D32F2F" stroke="#7A1313" stroke-width="12"/>
+      <circle cx="192" cy="192" r="80" fill="#fff"/>
     </svg>
   `;
   return L.divIcon({

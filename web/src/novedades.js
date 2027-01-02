@@ -6,6 +6,8 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
+      "Marcador rojo con forma de chincheta clásica (como Google Maps) en la ficha y el formulario.",
+      "Arreglo: en algunos casos, en el PDF la línea roja del límite municipal salía desplazada respecto al marcador (aunque en pantalla se viera bien correcta); ahora esa línea se dibuja con una técnica que no se desplaza al generar la foto del PDF.",
       "Arreglo: la foto del mapa en el PDF a veces salía con el encuadre equivocado (muy alejada); ahora se espera a que el mapa esté asentado antes de capturarla. También se quita la \"m\" final de las coordenadas en el PDF.",
       "Nuevo botón \"Estadísticas\": totales y porcentajes por categoría, por periodo arqueológico, tipo de suelo, conservación media y cuánto está rellenado el catálogo.",
       "El marcador del elemento en la ficha y en el formulario pasa de azul a rojo, para no confundirlo con otros elementos azules de la web.",

@@ -32,13 +32,22 @@ export async function crearMiniMapa(idContenedor) {
   // el PDF, para no hacerlo a mitad de carga).
   mapa.capaBaseOsm = capaBase;
 
+  // Renderer de canvas (en vez del SVG por defecto de Leaflet) para el
+  // limite municipal y los habitats: html2canvas (usado para meter este
+  // mini-mapa en el PDF) copia el contenido de un <canvas> pixel a
+  // pixel, pero tiene que "reconstruir" un SVG a partir de su DOM/CSS,
+  // y ahi es donde se veian casos con la linea roja desplazada respecto
+  // al marcador/mapa de fondo en el PDF (aunque en pantalla se viera
+  // bien). Con canvas, lo que sale en el PDF es exactamente lo mismo
+  // que se ve en la pantalla.
+  const renderizadorCanvas = L.canvas();
   await Promise.all(
     CAPAS_DE_CONTEXTO.map(async ({ archivo, estilo }) => {
       try {
         const respuesta = await fetch(archivo);
         if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
         const geojson = await respuesta.json();
-        L.geoJSON(geojson, { style: estilo }).addTo(mapa);
+        L.geoJSON(geojson, { style: estilo, renderer: renderizadorCanvas }).addTo(mapa);
       } catch (error) {
         console.error(`No se ha podido cargar la capa de contexto (${archivo}):`, error);
       }
