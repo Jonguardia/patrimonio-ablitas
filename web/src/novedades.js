@@ -6,6 +6,8 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
+"En la ficha, el botón \"Ver PDF\" y el enlace de descarga directa (con el nombre correcto del archivo) aparecen ya los dos juntos desde el principio; antes el enlace de descarga solo salía después de haber pulsado \"Ver PDF\" una vez.",
+      "El mapa de la ficha (y la foto que se incluye en el PDF) muestra ahora más alrededores del yacimiento o sitio: antes se veía demasiado ampliado, pegado al punto.",
 "\"Volver al mapa\" ahora sale a los dos lados (izquierda y derecha) de la cabecera en la ficha, el formulario y la pantalla de importar/exportar, con el título centrado en medio.",
       "Arreglo: el botón de descarga del propio visor de PDF del navegador le ponía al archivo un nombre suelto en vez del nombre del elemento (limitación del navegador); ahora junto al botón \"Descargar PDF\" aparece también un enlace de descarga directa con el nombre correcto.",
       "Arreglo: el nombre del archivo del PDF quitaba las tildes sustituyéndolas por \"_\" (ej. \"voland_n\" en vez de \"volandin\"); ahora solo se quita el acento, sin añadir guiones de más.",

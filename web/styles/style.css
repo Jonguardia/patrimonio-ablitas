@@ -718,3 +718,8 @@ body {
   text-decoration: underline;
   align-self: center;
 }
+.enlace-pdf-directo[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.6;
+  text-decoration: none;
+}

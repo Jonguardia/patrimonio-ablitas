@@ -153,7 +153,7 @@ function formatoFechaLegible(valorIso) {
 // (espacios, etc.) por "_". Antes se quitaban los acentos y los
 // espacios en el mismo paso, y una vocal con tilde acababa convertida
 // en un "_" de mas.
-function nombreParaArchivo(nombre) {
+export function nombreParaArchivo(nombre) {
   const sinTildes = String(nombre || "elemento")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");

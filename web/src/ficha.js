@@ -1,6 +1,6 @@
 import { supabase } from "./supabaseClient.js";
 import { ETIQUETA_POR_CATEGORIA, CAMPOS_POR_CATEGORIA, enlaceIrA } from "./categorias.js";
-import { generarPdfFicha } from "./pdfFicha.js";
+import { generarPdfFicha, nombreParaArchivo } from "./pdfFicha.js";
 import { convertirAUtm, formatoNumeroEs } from "./utm.js";
 import { crearMiniMapa } from "./miniMapa.js";
 import { iconoMarcadorSeleccion } from "./mapa.js";
@@ -58,6 +58,9 @@ export async function iniciarFicha() {
   await renderizar(data);
 
   document.getElementById("enlace-editar").href = `formulario.html?categoria=${categoria}&id=${id}`;
+
+  // "Ver PDF": abre una pestana con el visor de PDF del navegador para
+  // revisarlo antes de decidir si se descarga.
   document.getElementById("btn-pdf").addEventListener("click", async () => {
     const botonPdf = document.getElementById("btn-pdf");
     const textoOriginal = botonPdf.textContent;
@@ -78,36 +81,44 @@ export async function iniciarFicha() {
     botonPdf.textContent = "Generando…";
     try {
       const mapaImagen = await capturarMapaFicha();
-      const resultado = generarPdfFicha({
+      generarPdfFicha({
         categoria,
         datos: datosActuales,
         etiquetasCampo: ETIQUETAS_CAMPO,
         mapaImagen,
         ventanaVistaPrevia,
       });
-      // El boton "descargar" del propio visor de PDF del navegador no
-      // respeta el nombre de archivo para una pestana abierta con un
-      // blob: (le pone un identificador suelto, no el nombre del
-      // yacimiento) — es una limitacion del navegador, no se puede
-      // evitar desde aqui. Por eso, ademas de la vista previa, se deja
-      // aqui un enlace de descarga directa con el nombre correcto.
-      if (resultado) mostrarEnlaceDescargaDirecta(resultado.blobUrl, resultado.nombreArchivo);
     } finally {
       botonPdf.disabled = false;
       botonPdf.textContent = textoOriginal;
     }
   });
-}
 
-function mostrarEnlaceDescargaDirecta(blobUrl, nombreArchivo) {
-  document.getElementById("enlace-pdf-directo")?.remove();
-  const enlace = document.createElement("a");
-  enlace.id = "enlace-pdf-directo";
-  enlace.href = blobUrl;
-  enlace.download = nombreArchivo;
-  enlace.className = "enlace-pdf-directo";
-  enlace.textContent = `⬇ Descargar ${nombreArchivo}`;
-  document.getElementById("btn-pdf").insertAdjacentElement("afterend", enlace);
+  // "Descargar ficha_nombre.pdf": enlace aparte, visible desde el
+  // principio (no hace falta pulsar antes "Ver PDF"), que genera su
+  // propio PDF y lo descarga directamente con el nombre correcto — sin
+  // pasar por una pestana de vista previa, asi que no tiene el
+  // problema del nombre de archivo "suelto" que pone el propio visor
+  // de PDF del navegador para una descarga desde un blob:.
+  const enlaceDescargaDirecta = document.getElementById("enlace-pdf-directo");
+  enlaceDescargaDirecta.addEventListener("click", async (evento) => {
+    evento.preventDefault();
+    const textoOriginal = enlaceDescargaDirecta.textContent;
+    enlaceDescargaDirecta.textContent = "Generando…";
+    enlaceDescargaDirecta.setAttribute("aria-disabled", "true");
+    try {
+      const mapaImagen = await capturarMapaFicha();
+      generarPdfFicha({
+        categoria,
+        datos: datosActuales,
+        etiquetasCampo: ETIQUETAS_CAMPO,
+        mapaImagen,
+      });
+    } finally {
+      enlaceDescargaDirecta.textContent = textoOriginal;
+      enlaceDescargaDirecta.removeAttribute("aria-disabled");
+    }
+  });
 }
 
 // Espera a que el mapa este quieto (sin animacion pendiente) y con los
@@ -167,6 +178,12 @@ async function capturarMapaFicha() {
 async function renderizar(data) {
   document.getElementById("titulo-ficha").textContent = data.nombre || "(sin nombre)";
   document.getElementById("subtitulo-ficha").textContent = ETIQUETA_POR_CATEGORIA[categoria] || categoria;
+  // El nombre del archivo a descargar se sabe desde el principio (solo
+  // depende del nombre del elemento), asi que el enlace ya se muestra
+  // con el nombre correcto sin esperar a que se genere ningun PDF.
+  document.getElementById(
+    "enlace-pdf-directo"
+  ).textContent = `⬇ Descargar ficha_${nombreParaArchivo(data.nombre)}.pdf`;
 
   // Coordenadas en UTM (no en grados decimales): es el sistema que se
   // usa en Navarra/IDENA, mas facil de leer y comparar para el personal
@@ -223,15 +240,18 @@ async function renderizar(data) {
     const mapaMini = await crearMiniMapa("mapa-ficha");
     mapaMiniActual = mapaMini;
     // Antes se hacia setView(..., 17): quedaba demasiado pegado al
-    // punto y no se veia nada de alrededor. Encuadramos una zona de
-    // 300 m en torno al elemento, con un margen visual (padding), para
-    // que se vea con mas contexto. Sin animacion (animate:false): con
-    // la animacion, si se pedia el PDF justo al entrar en la ficha, la
-    // foto del mapa podia capturarse a mitad de la transicion de zoom
-    // (el mapa se veia "movido"/muy alejado en el PDF, no el encuadre
-    // final que se ve en pantalla).
+    // punto y no se veia nada de alrededor. Luego se encuadro una zona
+    // de 300 m, pero seguia viendose demasiado "ampliado"/cerca del
+    // punto; se amplia el encuadre a 600 m en torno al elemento (se ve
+    // con bastante mas contexto alrededor), con un margen visual
+    // (padding). Esto se ve igual en pantalla y en la foto que se
+    // incluye en el PDF, porque es el mismo mapa el que se captura. Sin
+    // animacion (animate:false): con la animacion, si se pedia el PDF
+    // justo al entrar en la ficha, la foto del mapa podia capturarse a
+    // mitad de la transicion de zoom (el mapa se veia "movido"/muy
+    // alejado en el PDF, no el encuadre final que se ve en pantalla).
     const centro = L.latLng(data.lat, data.lng);
-    mapaMini.fitBounds(centro.toBounds(300), { padding: [24, 24], animate: false });
+    mapaMini.fitBounds(centro.toBounds(600), { padding: [24, 24], animate: false });
     L.marker(centro, { icon: iconoMarcadorSeleccion() }).addTo(mapaMini);
 
     // "Ir a": enlace a Google Maps con la ruta desde el Ayuntamiento de
