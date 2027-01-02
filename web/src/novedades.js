@@ -6,6 +6,7 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
+      "Arreglo: el nombre del archivo del PDF quitaba las tildes sustituyéndolas por \"_\" (ej. \"voland_n\" en vez de \"volandin\"); ahora solo se quita el acento, sin añadir guiones de más.",
       "Al descargar el PDF de la ficha, ahora se abre primero en una pestaña para revisarlo (visor de PDF del navegador), en vez de descargarse directamente.",
       "Los botones \"Ir a\" indican ahora que llevan a Google Maps.",
       "En la tabla (vista \"como Excel\"), cada fila lleva un número a la izquierda (1, 2, 3…) para ubicarse mejor; no es una columna más, solo una referencia visual.",

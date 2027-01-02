@@ -86,7 +86,7 @@ export function generarPdfFicha({ categoria, datos, etiquetasCampo, mapaImagen, 
     Math.min(finalY + 10, doc.internal.pageSize.getHeight() - 10)
   );
 
-  const nombreArchivo = `ficha_${(datos.nombre || "elemento").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.pdf`;
+  const nombreArchivo = `ficha_${nombreParaArchivo(datos.nombre)}.pdf`;
   doc.setProperties({ title: nombreArchivo.replace(/\.pdf$/, "") });
 
   // En vez de descargarlo directamente, se abre en una pestana con el
@@ -136,6 +136,19 @@ function formatoFechaLegible(valorIso) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+// Nombre de archivo a partir del nombre del elemento: primero se
+// quitan los acentos (para que "Volandín" de "voland_n" en vez de
+// "volandin"), y solo despues se cambian los huecos que queden
+// (espacios, etc.) por "_". Antes se quitaban los acentos y los
+// espacios en el mismo paso, y una vocal con tilde acababa convertida
+// en un "_" de mas.
+function nombreParaArchivo(nombre) {
+  const sinTildes = String(nombre || "elemento")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  return sinTildes.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "elemento";
 }
 
 function etiquetaCategoria(categoria) {
