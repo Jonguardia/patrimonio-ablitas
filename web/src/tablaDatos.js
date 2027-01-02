@@ -21,16 +21,28 @@ const COLUMNAS_OPCIONALES = [
   { clave: "merindad", etiqueta: "Merindad" },
   { clave: "tipo_suelo", etiqueta: "Tipo de suelo" },
   { clave: "clasificacion_cultural", etiqueta: "Clasificación cultural" },
-  { clave: "tipologia", etiqueta: "Tipología", soloCategorias: ["arqueologico"] },
   { clave: "grado_conservacion", etiqueta: "Conservación" },
-  { clave: "grado_proteccion", etiqueta: "Protección", soloCategorias: ["religioso", "civil"] },
-  { clave: "sigla_documentacion", etiqueta: "Sigla", soloCategorias: ["arqueologico"] },
-  { clave: "codigo_yacimiento", etiqueta: "Código", soloCategorias: ["arqueologico"] },
-  { clave: "extension_m2", etiqueta: "Extensión (m²)", soloCategorias: ["arqueologico"] },
   { clave: "coordenadas", etiqueta: "Coordenadas (UTM)" },
   { clave: "descripcion", etiqueta: "Descripción" },
   { clave: "observaciones", etiqueta: "Observaciones" },
+  { clave: "tipologia", etiqueta: "Tipología", soloCategorias: ["arqueologico"] },
+  { clave: "sigla_documentacion", etiqueta: "Sigla", soloCategorias: ["arqueologico"] },
+  { clave: "codigo_yacimiento", etiqueta: "Código", soloCategorias: ["arqueologico"] },
+  { clave: "extension_m2", etiqueta: "Extensión (m²)", soloCategorias: ["arqueologico"] },
+  { clave: "grado_proteccion", etiqueta: "Protección", soloCategorias: ["religioso", "civil"] },
   { clave: "restauraciones", etiqueta: "Restauraciones", soloCategorias: ["religioso", "civil"] },
+];
+
+// Agrupacion para el panel de "Columnas": primero las generales (se
+// aplican a las 3 tablas), luego las propias de cada tabla, cada grupo
+// con su titulo.
+const GRUPOS_COLUMNAS = [
+  {
+    titulo: "Generales",
+    claves: ["municipio", "merindad", "tipo_suelo", "clasificacion_cultural", "grado_conservacion", "coordenadas", "descripcion", "observaciones"],
+  },
+  { titulo: "Yacimientos arqueológicos", claves: ["tipologia", "sigla_documentacion", "codigo_yacimiento", "extension_m2"] },
+  { titulo: "Patrimonio religioso y civil", claves: ["grado_proteccion", "restauraciones"] },
 ];
 
 const CLAVE_COLUMNAS_GUARDADAS = "patrimonio_tabla_columnas";
@@ -87,6 +99,14 @@ async function obtenerFilas(categoria) {
     })
   );
   return resultados.flat();
+}
+
+// CSV con ";" como separador (asi lo abre Excel en español sin pedir
+// el asistente de importacion), con comillas solo cuando hacen falta.
+function escaparCampoCsv(valor) {
+  const texto = String(valor ?? "");
+  if (/[;"\n]/.test(texto)) return '"' + texto.replace(/"/g, '""') + '"';
+  return texto;
 }
 
 function valorCelda(registro, clave) {
@@ -156,26 +176,47 @@ function construirModal() {
   botonColumnas.textContent = "Columnas ▾";
   botonColumnas.addEventListener("click", () => panelColumnas.classList.toggle("oculto"));
 
+  const botonExportar = document.createElement("button");
+  botonExportar.type = "button";
+  botonExportar.className = "modal-boton-exportar";
+  botonExportar.textContent = "Exportar ⬇";
+  botonExportar.addEventListener("click", () => exportarCsv());
+
   controles.appendChild(selectCategoria);
   controles.appendChild(campoBusqueda);
   controles.appendChild(botonColumnas);
+  controles.appendChild(botonExportar);
 
   const panelColumnas = document.createElement("div");
   panelColumnas.className = "modal-panel-columnas oculto";
-  for (const columna of COLUMNAS_OPCIONALES) {
-    const etiquetaCheckbox = document.createElement("label");
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = columnasActivas.has(columna.clave);
-    checkbox.addEventListener("change", () => {
-      if (checkbox.checked) columnasActivas.add(columna.clave);
-      else columnasActivas.delete(columna.clave);
-      guardarColumnas();
-      renderizarTabla();
-    });
-    etiquetaCheckbox.appendChild(checkbox);
-    etiquetaCheckbox.append(" " + columna.etiqueta);
-    panelColumnas.appendChild(etiquetaCheckbox);
+  const columnaPorClave = Object.fromEntries(COLUMNAS_OPCIONALES.map((c) => [c.clave, c]));
+  for (const grupo of GRUPOS_COLUMNAS) {
+    const bloqueGrupo = document.createElement("div");
+    bloqueGrupo.className = "grupo-columnas";
+    const titulo = document.createElement("h3");
+    titulo.textContent = grupo.titulo;
+    bloqueGrupo.appendChild(titulo);
+
+    const checks = document.createElement("div");
+    checks.className = "grupo-columnas-checks";
+    for (const clave of grupo.claves) {
+      const columna = columnaPorClave[clave];
+      const etiquetaCheckbox = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = columnasActivas.has(columna.clave);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) columnasActivas.add(columna.clave);
+        else columnasActivas.delete(columna.clave);
+        guardarColumnas();
+        renderizarTabla();
+      });
+      etiquetaCheckbox.appendChild(checkbox);
+      etiquetaCheckbox.append(" " + columna.etiqueta);
+      checks.appendChild(etiquetaCheckbox);
+    }
+    bloqueGrupo.appendChild(checks);
+    panelColumnas.appendChild(bloqueGrupo);
   }
 
   const envoltorioTabla = document.createElement("div");
@@ -231,24 +272,26 @@ function construirModal() {
     thead.appendChild(fila);
   }
 
-  function renderizarTabla() {
-    renderizarCabecera();
-    const columnas = columnasVisibles();
+  function filasFiltradasYOrdenadas(columnas) {
     const normal = (textoFiltro || "").toLowerCase().trim();
-
     let filas = filasCache;
     if (normal) {
       filas = filas.filter((registro) =>
         columnas.some((columna) => valorCelda(registro, columna.clave).toLowerCase().includes(normal))
       );
     }
-
-    filas = [...filas].sort((a, b) => {
+    return [...filas].sort((a, b) => {
       const va = valorCelda(a, orden.columna).toLowerCase();
       const vb = valorCelda(b, orden.columna).toLowerCase();
       const comparacion = va.localeCompare(vb, "es");
       return orden.ascendente ? comparacion : -comparacion;
     });
+  }
+
+  function renderizarTabla() {
+    renderizarCabecera();
+    const columnas = columnasVisibles();
+    const filas = filasFiltradasYOrdenadas(columnas);
 
     tbody.innerHTML = "";
     for (const registro of filas) {
@@ -282,6 +325,28 @@ function construirModal() {
     pie.textContent = "Cargando…";
     filasCache = await obtenerFilas(categoriaFiltro);
     renderizarTabla();
+  }
+
+  // Exporta exactamente lo que se esta viendo: misma categoria, mismo
+  // texto buscado, mismo orden y las mismas columnas activas.
+  function exportarCsv() {
+    const columnas = columnasVisibles();
+    const filas = filasFiltradasYOrdenadas(columnas);
+    const lineas = [columnas.map((c) => escaparCampoCsv(c.etiqueta)).join(";")];
+    for (const registro of filas) {
+      lineas.push(columnas.map((c) => escaparCampoCsv(valorCelda(registro, c.clave))).join(";"));
+    }
+    const contenido = "\uFEFF" + lineas.join("\r\n");
+    const blob = new Blob([contenido], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    const fecha = new Date().toISOString().slice(0, 10);
+    enlace.href = url;
+    enlace.download = `patrimonio_ablitas_${categoriaFiltro}_${fecha}.csv`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    URL.revokeObjectURL(url);
   }
 
   cargarFilas();
