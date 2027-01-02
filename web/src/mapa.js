@@ -69,6 +69,29 @@ export function svgForma(forma, color, tamano = 14) {
   }
 }
 
+// Marcador (pin) en rojo para senalar "este es el elemento" en los
+// mini-mapas de la ficha y del formulario de alta/edicion. Antes se
+// usaba el pin azul por defecto de Leaflet, que se puede confundir con
+// otros elementos azules de la web (periodos, enlaces...). Se usa uno
+// propio, en rojo bien visible, en vez del PNG por defecto.
+export function iconoMarcadorSeleccion() {
+  const ancho = 30;
+  const alto = 42;
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 30 42">
+      <path d="M15 0C6.7 0 0 6.7 0 15c0 10.5 12.2 24.4 14.2 26.6.4.5 1.2.5 1.6 0C17.8 39.4 30 25.5 30 15 30 6.7 23.3 0 15 0z"
+            fill="#D32F2F" stroke="#7A1313" stroke-width="1.5"/>
+      <circle cx="15" cy="15" r="6.5" fill="#fff"/>
+    </svg>
+  `;
+  return L.divIcon({
+    html: svg,
+    className: "icono-marcador-seleccion",
+    iconSize: [ancho, alto],
+    iconAnchor: [ancho / 2, alto],
+  });
+}
+
 let mapa;
 let capasPorCategoria = {}; // categoria -> L.layerGroup (anadido al mapa)
 let entradas = [];          // [{ registro, capa, nombreNormalizado }]

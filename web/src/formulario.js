@@ -7,6 +7,7 @@ import {
 } from "./categorias.js";
 import { crearMiniMapa } from "./miniMapa.js";
 import { convertirAUtm, convertirDeUtm, formatoUtm } from "./utm.js";
+import { iconoMarcadorSeleccion } from "./mapa.js";
 
 const parametros = new URLSearchParams(window.location.search);
 const idEdicion = parametros.get("id") ? Number(parametros.get("id")) : null;
@@ -84,7 +85,7 @@ async function iniciarMiniMapa() {
 
 function colocarMarcador(lat, lng) {
   if (marcador) mapaMini.removeLayer(marcador);
-  marcador = L.marker([lat, lng]).addTo(mapaMini);
+  marcador = L.marker([lat, lng], { icon: iconoMarcadorSeleccion() }).addTo(mapaMini);
   // lat/lng (decimal) son los que se guardan de verdad en la base de
   // datos; el usuario solo ve y escribe los campos UTM.
   document.getElementById("lat").value = lat.toFixed(6);

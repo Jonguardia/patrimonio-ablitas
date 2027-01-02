@@ -647,3 +647,32 @@ body {
    se ocultan sus controles (zoom, "Centrar", atribucion) para que en
    el PDF solo salga el mapa en si. */
 #mapa-ficha.capturando-pdf .leaflet-control-container { display: none; }
+
+.icono-marcador-seleccion { background: transparent; border: none; }
+
+/* --- Panel de Estadisticas --- */
+.modal-tarjeta-estadisticas { max-width: 600px; max-height: 82vh; }
+.modal-estadisticas-cuerpo { padding: 0.6rem 1.3rem 1.3rem; overflow-y: auto; }
+.bloque-estadisticas { margin-bottom: 1.3rem; }
+.bloque-estadisticas h3 {
+  font-size: 0.82rem;
+  color: #8B4513;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.6rem 0;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #f0e6da;
+}
+.fila-estadistica {
+  display: grid;
+  grid-template-columns: 160px 1fr 72px;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.85rem;
+}
+.fila-estadistica-etiqueta { color: #333; }
+.barra-estadistica { background: #f0e6da; border-radius: 999px; height: 10px; overflow: hidden; }
+.barra-estadistica-relleno { background: #c97a34; height: 100%; border-radius: 999px; }
+.fila-estadistica-valor { text-align: right; font-variant-numeric: tabular-nums; color: #555; }
+.nota-estadisticas { font-size: 0.78rem; color: #888; margin: 0.2rem 0 0 0; font-style: italic; }

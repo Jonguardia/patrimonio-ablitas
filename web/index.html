@@ -17,6 +17,7 @@
       <button id="btn-novedades" class="boton-cabecera" type="button" title="Ver los últimos cambios de la web">Novedades</button>
       <a class="boton-cabecera" href="formulario.html">+ Nuevo elemento</a>
       <button id="btn-ver-tabla" class="boton-cabecera" type="button">Ver tabla</button>
+      <button id="btn-estadisticas" class="boton-cabecera" type="button" title="Porcentajes y totales del catálogo">Estadísticas</button>
       <a class="boton-cabecera" href="importar.html">Importar / Exportar</a>
       <button id="btn-conexion-qgis" class="boton-cabecera" type="button" title="Cómo conectar QGIS a esta misma base de datos">Conectar QGIS</button>
       <button id="btn-logout">Salir</button>
@@ -81,10 +82,12 @@
     import { iniciarTablaDatos } from "./src/tablaDatos.js";
     import { iniciarNovedades } from "./src/novedades.js";
     import { iniciarQgisInfo } from "./src/qgisInfo.js";
+    import { iniciarEstadisticas } from "./src/estadisticas.js";
 
     iniciarTablaDatos();
     iniciarNovedades();
     iniciarQgisInfo();
+    iniciarEstadisticas();
 
     // --- Secciones plegables de la columna izquierda ---
     for (const seccion of document.querySelectorAll(".seccion-filtro")) {

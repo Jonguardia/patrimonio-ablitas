@@ -3,6 +3,7 @@ import { ETIQUETA_POR_CATEGORIA, CAMPOS_POR_CATEGORIA, enlaceIrA } from "./categ
 import { generarPdfFicha } from "./pdfFicha.js";
 import { convertirAUtm, formatoNumeroEs } from "./utm.js";
 import { crearMiniMapa } from "./miniMapa.js";
+import { iconoMarcadorSeleccion } from "./mapa.js";
 
 const parametros = new URLSearchParams(window.location.search);
 const categoria = parametros.get("categoria");
@@ -166,7 +167,7 @@ async function renderizar(data) {
     // que se vea con mas contexto.
     const centro = L.latLng(data.lat, data.lng);
     mapaMini.fitBounds(centro.toBounds(300), { padding: [24, 24] });
-    L.marker(centro).addTo(mapaMini);
+    L.marker(centro, { icon: iconoMarcadorSeleccion() }).addTo(mapaMini);
 
     // "Ir a": enlace a Google Maps con la ruta desde el Ayuntamiento de
     // Ablitas (Plaza de los Fueros) hasta este elemento.

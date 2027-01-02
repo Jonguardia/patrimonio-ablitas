@@ -6,6 +6,8 @@ export const NOVEDADES = [
   {
     fecha: "2 de enero de 2027",
     cambios: [
+      "Nuevo botón \"Estadísticas\": totales y porcentajes por categoría, por periodo arqueológico, tipo de suelo, conservación media y cuánto está rellenado el catálogo.",
+      "El marcador del elemento en la ficha y en el formulario pasa de azul a rojo, para no confundirlo con otros elementos azules de la web.",
       "Botón \"Ir a\" en la ficha y en los popups del mapa: abre Google Maps con la ruta desde el Ayuntamiento de Ablitas hasta ese elemento.",
       "El PDF de la ficha ya incluye una imagen del mapa; \"Creado en\" y \"Modificado en\" van al final, con fecha legible en vez del texto técnico. La imagen va más pequeña y comprimida, y el logo del Gobierno de Navarra pesa mucho menos, para que el PDF no pese tanto.",
       "En la barra lateral, \"Capas de referencia\" pasa a ir antes que \"Mapa base\".",
