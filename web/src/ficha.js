@@ -240,10 +240,10 @@ async function renderizar(data) {
     const mapaMini = await crearMiniMapa("mapa-ficha");
     mapaMiniActual = mapaMini;
     // Antes se hacia setView(..., 17): quedaba demasiado pegado al
-    // punto y no se veia nada de alrededor. Luego se encuadro una zona
-    // de 300 m, pero seguia viendose demasiado "ampliado"/cerca del
-    // punto; se amplia el encuadre a 600 m en torno al elemento (se ve
-    // con bastante mas contexto alrededor), con un margen visual
+    // punto y no se veia nada de alrededor. Se fue ampliando el
+    // encuadre (300 m, luego 600 m) porque seguia viendose demasiado
+    // "ampliado"/cerca del punto; ahora son 900 m en torno al elemento
+    // (bastante mas contexto alrededor), con un margen visual
     // (padding). Esto se ve igual en pantalla y en la foto que se
     // incluye en el PDF, porque es el mismo mapa el que se captura. Sin
     // animacion (animate:false): con la animacion, si se pedia el PDF
@@ -251,7 +251,7 @@ async function renderizar(data) {
     // mitad de la transicion de zoom (el mapa se veia "movido"/muy
     // alejado en el PDF, no el encuadre final que se ve en pantalla).
     const centro = L.latLng(data.lat, data.lng);
-    mapaMini.fitBounds(centro.toBounds(600), { padding: [24, 24], animate: false });
+    mapaMini.fitBounds(centro.toBounds(900), { padding: [24, 24], animate: false });
     L.marker(centro, { icon: iconoMarcadorSeleccion() }).addTo(mapaMini);
 
     // "Ir a": enlace a Google Maps con la ruta desde el Ayuntamiento de

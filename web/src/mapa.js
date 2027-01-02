@@ -79,12 +79,20 @@ export function iconoMarcadorSeleccion() {
   // Google Maps y la mayoria de apps de mapas), en rojo. El viewBox
   // 384x512 y la silueta son los del icono "map-marker" (muy extendido,
   // de uso libre); el circulo blanco se dibuja aparte encima.
-  const ancho = 28;
+  //
+  // Antes llevaba un borde (stroke) fino alrededor de la silueta: a
+  // este tamano tan pequeno, ese borde quedaba por debajo de 1 pixel
+  // de grosor en pantalla, y el navegador lo suaviza (antialiasing) de
+  // una forma que se ve borrosa/"pixelada". Se quita el borde (el
+  // propio color solido ya se distingue bien) y se sube un poco el
+  // tamano, para que se vea nitido tanto en pantalla como en la foto
+  // que se captura para el PDF.
+  const ancho = 34;
   const alto = Math.round(ancho * (512 / 384) * 10) / 10;
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 384 512">
+    <svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 384 512" shape-rendering="geometricPrecision">
       <path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0z"
-            fill="#D32F2F" stroke="#7A1313" stroke-width="12"/>
+            fill="#D32F2F"/>
       <circle cx="192" cy="192" r="80" fill="#fff"/>
     </svg>
   `;
