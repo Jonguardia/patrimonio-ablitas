@@ -109,7 +109,7 @@ export async function iniciarMapa() {
   // de respaldo del setView de arriba.
   if (capasReferencia.limite_municipal) {
     setTimeout(() => {
-      mapa.fitBounds(capasReferencia.limite_municipal.getBounds(), { padding: [20, 20] });
+      mapa.fitBounds(capasReferencia.limite_municipal.getBounds(), { padding: [10, 10] });
     }, 320);
   }
 }
